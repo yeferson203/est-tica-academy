@@ -1,11 +1,14 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
+import { SECURITY_HEADERS } from "./lib/security-headers";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
 const noStoreMiddleware = createMiddleware().server(async ({ next }) => {
   const result = await next();
   result.response.headers.set("Cache-Control", "private, no-store, max-age=0, must-revalidate");
+  for (const [name, value] of Object.entries(SECURITY_HEADERS))
+    result.response.headers.set(name, value);
   return result;
 });
 

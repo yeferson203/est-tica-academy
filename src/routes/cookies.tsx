@@ -66,7 +66,7 @@ function CookiePolicy() {
       </div>
       <button
         onClick={reopenNotice}
-        className="mt-10 rounded-full border border-border px-6 py-3 text-xs uppercase tracking-[0.16em] text-foreground hover:bg-accent"
+        className="mt-10 rounded-full border border-border px-6 py-3 text-xs uppercase tracking-[0.12em] text-foreground hover:bg-accent"
       >
         Volver a mostrar el aviso
       </button>

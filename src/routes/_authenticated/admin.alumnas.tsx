@@ -31,7 +31,7 @@ function Students() {
         <Stat label="Inscripciones" value={String(data.enr.length)} />
         <Stat label="Ingresos" value={formatCOP(total)} />
       </div>
-      <div className="mt-8 overflow-x-auto rounded-2xl border border-border bg-card">
+      <div className="mt-8 overflow-x-auto border border-border bg-card">
         <table className="w-full text-sm">
           <thead className="text-left text-xs uppercase tracking-widest text-muted-foreground">
             <tr>
@@ -67,7 +67,7 @@ function Students() {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-6">
+    <div className="border border-border bg-card p-6">
       <p className="eyebrow">{label}</p>
       <p className="mt-2 font-serif text-4xl">{value}</p>
     </div>

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Printer } from "lucide-react";
+import logo from "@/assets/logo-lorena-bahos.webp";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/certificado/$id")({
@@ -19,8 +20,7 @@ function CertificatePage() {
   const { id } = Route.useParams();
   const { data: cert, isLoading } = useQuery({
     queryKey: ["cert", id],
-    queryFn: async () =>
-      (await supabase.from("certificates").select("*").eq("id", id).maybeSingle()).data,
+    queryFn: async () => (await supabase.rpc("get_certificate", { _id: id }).maybeSingle()).data,
   });
 
   if (isLoading) return <p className="p-16 text-center text-muted-foreground">Cargando…</p>;
@@ -40,7 +40,7 @@ function CertificatePage() {
         </Link>
         <button
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground"
+          className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-[11px] uppercase tracking-[0.12em] text-primary-foreground transition hover:bg-gold hover:text-white"
         >
           <Printer className="h-4 w-4" /> Descargar PDF
         </button>
@@ -48,9 +48,7 @@ function CertificatePage() {
       <div className="mx-auto aspect-[1.414] max-w-4xl bg-card p-4 shadow-xl print:max-w-none print:shadow-none">
         <div className="flex h-full flex-col items-center justify-center border border-gold/60 p-4">
           <div className="flex h-full w-full flex-col items-center justify-center border border-gold/30 px-8 text-center">
-            <span className="flex h-16 w-16 items-center justify-center rounded-full border border-gold/60 font-serif text-2xl italic text-gold">
-              LB
-            </span>
+            <img src={logo} alt="" width={80} height={80} className="h-16 w-16 md:h-20 md:w-20" />
             <p className="eyebrow mt-6">Academia Lorena Bahos · Estética integral</p>
             <h1 className="mt-6 text-4xl md:text-6xl">Certificado</h1>
             <p className="mt-1 font-serif text-xl italic text-gold md:text-2xl">de finalización</p>

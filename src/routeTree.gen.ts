@@ -20,6 +20,7 @@ import { Route as AuthenticatedPagoRouteImport } from './routes/_authenticated/p
 import { Route as CertificadoIdRouteImport } from './routes/certificado.$id'
 import { Route as CursosSlugRouteImport } from './routes/cursos.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as AuthenticatedAdminAccesosRouteImport } from './routes/_authenticated/admin.accesos'
 import { Route as AuthenticatedAdminAlumnasRouteImport } from './routes/_authenticated/admin.alumnas'
 import { Route as AuthenticatedAprenderSlugRouteImport } from './routes/_authenticated/aprender.$slug'
 import { Route as ApiPublicMercadopagoWebhookRouteImport } from './routes/api/public/mercadopago-webhook'
@@ -79,6 +80,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminAccesosRoute =
+  AuthenticatedAdminAccesosRouteImport.update({
+    id: '/accesos',
+    path: '/accesos',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminAlumnasRoute =
   AuthenticatedAdminAlumnasRouteImport.update({
     id: '/alumnas',
@@ -114,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/pago': typeof AuthenticatedPagoRoute
   '/certificado/$id': typeof CertificadoIdRoute
   '/cursos/$slug': typeof CursosSlugRoute
+  '/admin/accesos': typeof AuthenticatedAdminAccesosRoute
   '/admin/alumnas': typeof AuthenticatedAdminAlumnasRoute
   '/aprender/$slug': typeof AuthenticatedAprenderSlugRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
@@ -129,6 +137,7 @@ export interface FileRoutesByTo {
   '/pago': typeof AuthenticatedPagoRoute
   '/certificado/$id': typeof CertificadoIdRoute
   '/cursos/$slug': typeof CursosSlugRoute
+  '/admin/accesos': typeof AuthenticatedAdminAccesosRoute
   '/admin/alumnas': typeof AuthenticatedAdminAlumnasRoute
   '/aprender/$slug': typeof AuthenticatedAprenderSlugRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
@@ -147,6 +156,7 @@ export interface FileRoutesById {
   '/_authenticated/pago': typeof AuthenticatedPagoRoute
   '/certificado/$id': typeof CertificadoIdRoute
   '/cursos/$slug': typeof CursosSlugRoute
+  '/_authenticated/admin/accesos': typeof AuthenticatedAdminAccesosRoute
   '/_authenticated/admin/alumnas': typeof AuthenticatedAdminAlumnasRoute
   '/_authenticated/aprender/$slug': typeof AuthenticatedAprenderSlugRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
@@ -165,6 +175,7 @@ export interface FileRouteTypes {
     | '/pago'
     | '/certificado/$id'
     | '/cursos/$slug'
+    | '/admin/accesos'
     | '/admin/alumnas'
     | '/aprender/$slug'
     | '/api/public/mercadopago-webhook'
@@ -180,6 +191,7 @@ export interface FileRouteTypes {
     | '/pago'
     | '/certificado/$id'
     | '/cursos/$slug'
+    | '/admin/accesos'
     | '/admin/alumnas'
     | '/aprender/$slug'
     | '/api/public/mercadopago-webhook'
@@ -197,6 +209,7 @@ export interface FileRouteTypes {
     | '/_authenticated/pago'
     | '/certificado/$id'
     | '/cursos/$slug'
+    | '/_authenticated/admin/accesos'
     | '/_authenticated/admin/alumnas'
     | '/_authenticated/aprender/$slug'
     | '/api/public/mercadopago-webhook'
@@ -294,6 +307,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/accesos': {
+      id: '/_authenticated/admin/accesos'
+      path: '/accesos'
+      fullPath: '/admin/accesos'
+      preLoaderRoute: typeof AuthenticatedAdminAccesosRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/alumnas': {
       id: '/_authenticated/admin/alumnas'
       path: '/alumnas'
@@ -326,12 +346,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteChildren {
+  AuthenticatedAdminAccesosRoute: typeof AuthenticatedAdminAccesosRoute
   AuthenticatedAdminAlumnasRoute: typeof AuthenticatedAdminAlumnasRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminCursosIdRoute: typeof AuthenticatedAdminCursosIdRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
+  AuthenticatedAdminAccesosRoute: AuthenticatedAdminAccesosRoute,
   AuthenticatedAdminAlumnasRoute: AuthenticatedAdminAlumnasRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminCursosIdRoute: AuthenticatedAdminCursosIdRoute,

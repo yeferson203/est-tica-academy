@@ -35,11 +35,11 @@ function AdminCourses() {
     <div>
       <button
         onClick={create}
-        className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground"
+        className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-[11px] uppercase tracking-[0.12em] text-primary-foreground transition hover:bg-gold hover:text-white"
       >
         <Plus className="h-4 w-4" /> Nuevo curso
       </button>
-      <div className="mt-6 divide-y divide-border rounded-2xl border border-border bg-card">
+      <div className="mt-6 divide-y divide-border border border-border bg-card">
         {data.map((c) => (
           <Link
             key={c.id}

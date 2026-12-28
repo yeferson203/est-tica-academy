@@ -2,8 +2,9 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Trash2 } from "lucide-react";
+import { Eye, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { toEmbedUrl } from "@/lib/video";
 import type { Database } from "@/integrations/supabase/types";
 
 type Course = Database["public"]["Tables"]["courses"]["Row"];
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/_authenticated/admin/cursos/$id")({
 
 const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm";
 const btn =
-  "rounded-full bg-primary px-5 py-2.5 text-[0.7rem] uppercase tracking-[0.2em] text-primary-foreground";
+  "rounded-full bg-primary px-5 py-2.5 text-[11px] uppercase tracking-[0.12em] text-primary-foreground transition hover:bg-gold hover:text-white";
 
 function EditCourse() {
   const { id } = Route.useParams();
@@ -37,16 +38,37 @@ function EditCourse() {
   if (!data?.course) return <p className="text-muted-foreground">Cargando…</p>;
 
   async function removeCourse() {
+    const { count, error: countError } = await supabase
+      .from("enrollments")
+      .select("id", { count: "exact", head: true })
+      .eq("course_id", id);
+    if (countError) {
+      toast.error(countError.message);
+      return;
+    }
+    if (count) {
+      toast.error("Este curso ya tiene alumnas inscritas. Quita «Publicado» para ocultarlo.");
+      return;
+    }
     if (!confirm("¿Eliminar este curso y todo su contenido?")) return;
-    await supabase.from("courses").delete().eq("id", id);
+    const { error } = await supabase.from("courses").delete().eq("id", id);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
     navigate({ to: "/admin" });
   }
 
   return (
     <div className="space-y-10">
-      <Link to="/admin" className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-        ← Cursos
-      </Link>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Link to="/admin" className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
+          ← Cursos
+        </Link>
+        <Link to="/aprender/$slug" params={{ slug: data.course.slug }} className={btn}>
+          <Eye className="inline h-4 w-4" /> Ver como alumna
+        </Link>
+      </div>
       <CourseForm course={data.course} onSaved={refresh} />
 
       <section>
@@ -58,6 +80,7 @@ function EditCourse() {
               await supabase.from("lessons").insert({
                 course_id: id,
                 title: "Nueva lección",
+                module: data.lessons.at(-1)?.module ?? null,
                 position: data.lessons.length + 1,
               });
               refresh();
@@ -111,6 +134,13 @@ function CourseForm({ course, onSaved }: { course: Course; onSaved: () => void }
   useEffect(() => setF(course), [course]);
   const set = (k: keyof Course, v: unknown) => setF({ ...f, [k]: v });
   async function save() {
+    const price = Number(f.price_cop);
+    if (String(f.price_cop).trim() === "" || !Number.isInteger(price) || price < 0) {
+      toast.error("Escribe un precio válido, sin puntos ni decimales");
+      return;
+    }
+    if (f.published && price === 0 && !confirm("El precio es 0: el curso quedará GRATIS. ¿Seguir?"))
+      return;
     const { error } = await supabase
       .from("courses")
       .update({
@@ -119,7 +149,7 @@ function CourseForm({ course, onSaved }: { course: Course; onSaved: () => void }
         subtitle: f.subtitle,
         description: f.description,
         image_url: f.image_url || null,
-        price_cop: Number(f.price_cop) || 0,
+        price_cop: price,
         duration: f.duration,
         level: f.level,
         pass_score: Number(f.pass_score) || 70,
@@ -134,7 +164,7 @@ function CourseForm({ course, onSaved }: { course: Course; onSaved: () => void }
     onSaved();
   }
   return (
-    <section className="grid gap-4 rounded-2xl border border-border bg-card p-6 md:grid-cols-2">
+    <section className="grid gap-4 border border-border bg-card p-6 md:grid-cols-2">
       <Field label="Título">
         <input className={input} value={f.title} onChange={(e) => set("title", e.target.value)} />
       </Field>
@@ -222,12 +252,19 @@ function CourseForm({ course, onSaved }: { course: Course; onSaved: () => void }
 function LessonForm({ lesson, onChange }: { lesson: Lesson; onChange: () => void }) {
   const [f, setF] = useState(lesson);
   async function save() {
+    if (f.video_url?.trim() && !toEmbedUrl(f.video_url)) {
+      toast.error(
+        "Enlace de video no reconocido. Usa YouTube, Vimeo, Bunny Stream o Google Drive.",
+      );
+      return;
+    }
     const { error } = await supabase
       .from("lessons")
       .update({
         title: f.title,
+        module: f.module?.trim() || null,
         position: Number(f.position),
-        video_url: f.video_url,
+        video_url: f.video_url?.trim() || null,
         content: f.content,
       })
       .eq("id", lesson.id);
@@ -239,7 +276,7 @@ function LessonForm({ lesson, onChange }: { lesson: Lesson; onChange: () => void
     onChange();
   }
   return (
-    <div className="grid gap-3 rounded-2xl border border-border bg-card p-5 md:grid-cols-[80px_1fr_1fr]">
+    <div className="grid gap-3 border border-border bg-card p-5 md:grid-cols-[80px_1fr_1fr]">
       <Field label="Orden">
         <input
           type="number"
@@ -255,13 +292,22 @@ function LessonForm({ lesson, onChange }: { lesson: Lesson; onChange: () => void
           onChange={(e) => setF({ ...f, title: e.target.value })}
         />
       </Field>
-      <Field label="Video (YouTube o Vimeo)">
+      <Field label="Enlace del video">
         <input
           className={input}
           value={f.video_url ?? ""}
           onChange={(e) => setF({ ...f, video_url: e.target.value })}
         />
       </Field>
+      <div className="md:col-span-3">
+        <Field label="Módulo (opcional)">
+          <input
+            className={input}
+            value={f.module ?? ""}
+            onChange={(e) => setF({ ...f, module: e.target.value })}
+          />
+        </Field>
+      </div>
       <div className="md:col-span-3">
         <Field label="Texto de la lección">
           <textarea
@@ -275,7 +321,9 @@ function LessonForm({ lesson, onChange }: { lesson: Lesson; onChange: () => void
       <div className="flex gap-3 md:col-span-3 md:justify-end">
         <button
           onClick={async () => {
-            await supabase.from("lessons").delete().eq("id", lesson.id);
+            if (!confirm(`¿Eliminar la lección «${lesson.title}»?`)) return;
+            const { error } = await supabase.from("lessons").delete().eq("id", lesson.id);
+            if (error) toast.error(error.message);
             onChange();
           }}
           className="text-destructive"
@@ -312,7 +360,7 @@ function QuestionForm({ q, onChange }: { q: Question; onChange: () => void }) {
     onChange();
   }
   return (
-    <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
+    <div className="space-y-3 border border-border bg-card p-5">
       <Field label="Pregunta">
         <input className={input} value={question} onChange={(e) => setQuestion(e.target.value)} />
       </Field>
@@ -347,7 +395,9 @@ function QuestionForm({ q, onChange }: { q: Question; onChange: () => void }) {
         <div className="flex gap-3">
           <button
             onClick={async () => {
-              await supabase.from("quiz_questions").delete().eq("id", q.id);
+              if (!confirm("¿Eliminar esta pregunta?")) return;
+              const { error } = await supabase.from("quiz_questions").delete().eq("id", q.id);
+              if (error) toast.error(error.message);
               onChange();
             }}
             className="text-destructive"

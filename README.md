@@ -17,6 +17,8 @@ Para crear las tablas y los datos iniciales, ejecuta en Supabase → SQL Editor,
 
 La autorización de tratamiento de datos se registra en `privacy_consents`. Ejecuta también `supabase/migrations/20261026020000_privacy_consents.sql` en Supabase antes de desplegar la versión que solicita autorización durante el inicio de sesión. Las políticas públicas están en `/privacidad` y `/cookies`; revísalas con asesoría legal antes de usarlas como documento jurídico definitivo.
 
+Antes de desplegar la versión con el diseño de mglorenabahos.com, ejecuta `supabase/migrations/20261223000000_security_hardening.sql`: hace privada la lista de certificados, valida el progreso y protege compras y certificados al borrar cursos. Sin ella, la página de certificados no funciona.
+
 Para migraciones de base de datos configura `DATABASE_URL`; para las tareas protegidas por cron configura `CRON_SECRET` y, opcionalmente, `CRON_SECRET_PREVIOUS`.
 
 Para validar el proyecto:
@@ -25,3 +27,15 @@ Para validar el proyecto:
 npm test
 npm run build
 ```
+
+## Acceso por correo y revisión de cursos
+
+En **Administrar → Accesos** se escribe el correo de una persona y se elige si revisa todos los cursos (también borradores) o entra como alumna a uno. Al iniciar sesión con ese correo ya tiene acceso, sin comprar. Requiere ejecutar antes `supabase/migrations/20261228000000_email_access.sql`. La edición sigue reservada a la única cuenta administradora.
+
+## Videos con Bunny Stream
+
+1. Ejecuta `supabase/cursos/limpieza-facial-metodo-piel.sql` en Supabase: crea el curso como borrador.
+2. En Bunny crea una biblioteca de Stream y activa *Embed view token authentication* en Security.
+3. Guarda en `.env.local` (nunca en GitHub): `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_API_KEY` (clave de la biblioteca) y `BUNNY_STREAM_TOKEN_KEY` (clave de Security, es otra). En Netlify solo hace falta `BUNNY_STREAM_TOKEN_KEY`.
+4. `node --env-file=.env.local scripts/subir-videos-bunny.mjs supabase/cursos/limpieza-facial-metodo-piel.json "carpeta con los videos exportados"`
+5. Ejecuta en Supabase el archivo `-videos.sql` que deja el programa.

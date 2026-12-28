@@ -58,7 +58,7 @@ function PaymentResult() {
       </p>
       <Link
         to="/mis-cursos"
-        className="mt-10 inline-flex rounded-full bg-primary px-7 py-4 text-xs uppercase tracking-[0.2em] text-primary-foreground"
+        className="mt-10 inline-flex rounded-full bg-primary px-7 py-4 text-xs uppercase tracking-[0.12em] text-primary-foreground transition hover:bg-gold hover:text-white"
       >
         Ir a mis cursos
       </Link>

@@ -1,0 +1,372 @@
+{
+  "slug": "limpieza-facial-metodo-piel",
+  "title": "Limpieza Facial Profunda · Método PIEL",
+  "lessons": [
+    {
+      "position": 1,
+      "module": "1. Fundamentos de la limpieza facial",
+      "title": "Bienvenida al curso",
+      "file": "modulo-01-fundamentos-de-la-limpieza-facial/video-01-bienvenida-con-lorena.mp4"
+    },
+    {
+      "position": 2,
+      "module": "1. Fundamentos de la limpieza facial",
+      "title": "¿Qué es una limpieza facial?",
+      "file": "modulo-01-fundamentos-de-la-limpieza-facial/video-02-que-es-una-limpieza-facial.mp4"
+    },
+    {
+      "position": 3,
+      "module": "1. Fundamentos de la limpieza facial",
+      "title": "¿Por qué aprender limpieza facial?",
+      "file": "modulo-01-fundamentos-de-la-limpieza-facial/video-03-por-que-aprender-limpieza-facial.mp4"
+    },
+    {
+      "position": 4,
+      "module": "1. Fundamentos de la limpieza facial",
+      "title": "Ética, entrevista y consentimiento",
+      "file": "modulo-01-fundamentos-de-la-limpieza-facial/video-04a-etica-entrevista-y-consentimiento.mp4"
+    },
+    {
+      "position": 5,
+      "module": "1. Fundamentos de la limpieza facial",
+      "title": "Límites de actuación y derivación",
+      "file": "modulo-01-fundamentos-de-la-limpieza-facial/video-04b-limites-de-actuacion-y-derivacion.mp4"
+    },
+    {
+      "position": 6,
+      "module": "1. Fundamentos de la limpieza facial",
+      "title": "El Método PIEL",
+      "file": "modulo-01-fundamentos-de-la-limpieza-facial/video-05-introduccion-al-metodo-piel.mp4"
+    },
+    {
+      "position": 7,
+      "module": "2. Anatomía y fisiología de la piel",
+      "title": "Estructura cutánea y capas de la piel",
+      "file": "modulo-02-anatomia-y-fisiologia-de-la-piel/video-06-capas-de-la-piel.mp4"
+    },
+    {
+      "position": 8,
+      "module": "2. Anatomía y fisiología de la piel",
+      "title": "Barrera cutánea y manto hidrolipídico",
+      "file": "modulo-02-anatomia-y-fisiologia-de-la-piel/video-07-barrera-cutanea-y-manto-hidrolipidico.mp4"
+    },
+    {
+      "position": 9,
+      "module": "2. Anatomía y fisiología de la piel",
+      "title": "Unidad pilosebácea",
+      "file": "modulo-02-anatomia-y-fisiologia-de-la-piel/video-08-unidad-pilosebacea-y-fisiologia-del-sebo.mp4"
+    },
+    {
+      "position": 10,
+      "module": "2. Anatomía y fisiología de la piel",
+      "title": "Exposoma y envejecimiento",
+      "file": "modulo-02-anatomia-y-fisiologia-de-la-piel/video-09-factores-externos-estilo-de-vida-y-envejecimie.mp4"
+    },
+    {
+      "position": 11,
+      "module": "2. Anatomía y fisiología de la piel",
+      "title": "Alteraciones vs. inestetismos",
+      "file": "modulo-02-anatomia-y-fisiologia-de-la-piel/video-10-alteraciones-dermatologicas-vs-cambios.mp4"
+    },
+    {
+      "position": 12,
+      "module": "3. Tipos de piel y análisis estético",
+      "title": "Tipos de piel",
+      "file": "modulo-03-tipos-de-piel-y-analisis-estetico/video-11-tipos-de-piel-segun-la-secrecion-sebacea.mp4"
+    },
+    {
+      "position": 13,
+      "module": "3. Tipos de piel y análisis estético",
+      "title": "Condiciones cutáneas",
+      "file": "modulo-03-tipos-de-piel-y-analisis-estetico/video-12-condiciones-cutaneas-deshidratacion-sensibilid.mp4"
+    },
+    {
+      "position": 14,
+      "module": "3. Tipos de piel y análisis estético",
+      "title": "Ojos y manos que analizan",
+      "file": "modulo-03-tipos-de-piel-y-analisis-estetico/video-13-metodologia-del-analisis-estetico-observacion.mp4"
+    },
+    {
+      "position": 15,
+      "module": "3. Tipos de piel y análisis estético",
+      "title": "La entrevista inicial",
+      "file": "modulo-03-tipos-de-piel-y-analisis-estetico/video-14-la-entrevista-inicial-anamnesis-y-ficha-esteti.mp4"
+    },
+    {
+      "position": 16,
+      "module": "3. Tipos de piel y análisis estético",
+      "title": "Saber decir “hoy no”",
+      "file": "modulo-03-tipos-de-piel-y-analisis-estetico/video-15-senales-de-alarma-y-criterios-eticos-de-deriva.mp4"
+    },
+    {
+      "position": 17,
+      "module": "4. Bioseguridad, higiene y preparación del espacio",
+      "title": "Principios de bioseguridad",
+      "file": "modulo-04-bioseguridad-higiene-y-preparacion-del-espacio/video-16-principios-de-bioseguridad-en-estetica-facial.mp4"
+    },
+    {
+      "position": 18,
+      "module": "4. Bioseguridad, higiene y preparación del espacio",
+      "title": "Limpiar, desinfectar y esterilizar",
+      "file": "modulo-04-bioseguridad-higiene-y-preparacion-del-espacio/video-17-limpieza-desinfeccion-y-esterilizacion.mp4"
+    },
+    {
+      "position": 19,
+      "module": "4. Bioseguridad, higiene y preparación del espacio",
+      "title": "Preparar la cabina",
+      "file": "modulo-04-bioseguridad-higiene-y-preparacion-del-espacio/video-18-preparacion-y-montaje-de-cabina-y-carrito-de.mp4"
+    },
+    {
+      "position": 20,
+      "module": "4. Bioseguridad, higiene y preparación del espacio",
+      "title": "Higiene de manos",
+      "file": "modulo-04-bioseguridad-higiene-y-preparacion-del-espacio/video-19-higiene-de-manos-y-manejo-de-materiales.mp4"
+    },
+    {
+      "position": 21,
+      "module": "4. Bioseguridad, higiene y preparación del espacio",
+      "title": "Gestión de residuos",
+      "file": "modulo-04-bioseguridad-higiene-y-preparacion-del-espacio/video-20-gestion-de-residuos-y-prevencion-de-contaminac.mp4"
+    },
+    {
+      "position": 22,
+      "module": "5. Productos cosméticos e ingredientes activos",
+      "title": "Tipos de limpiadores",
+      "file": "modulo-05-productos-cosmeticos-e-ingredientes-activos/video-21-formulacion-cosmetica-y-tipos-de-limpiadores.mp4"
+    },
+    {
+      "position": 23,
+      "module": "5. Productos cosméticos e ingredientes activos",
+      "title": "pH cosmético y tolerancia",
+      "file": "modulo-05-productos-cosmeticos-e-ingredientes-activos/video-22-ph-cosmetico-y-tolerancia-cutanea.mp4"
+    },
+    {
+      "position": 24,
+      "module": "5. Productos cosméticos e ingredientes activos",
+      "title": "Exfoliar no es lijar la piel",
+      "file": "modulo-05-productos-cosmeticos-e-ingredientes-activos/video-23-exfoliantes-fisicos-quimicos-y-enzimaticos.mp4"
+    },
+    {
+      "position": 25,
+      "module": "5. Productos cosméticos e ingredientes activos",
+      "title": "Principios activos clave",
+      "file": "modulo-05-productos-cosmeticos-e-ingredientes-activos/video-24-principios-activos-clave-hidratantes-calmantes.mp4"
+    },
+    {
+      "position": 26,
+      "module": "5. Productos cosméticos e ingredientes activos",
+      "title": "Leer la etiqueta",
+      "file": "modulo-05-productos-cosmeticos-e-ingredientes-activos/video-25-lectura-de-etiquetas-y-almacenamiento-cosmetic.mp4"
+    },
+    {
+      "position": 27,
+      "module": "6. Preparación de la piel y técnicas de limpieza",
+      "title": "Acomodar a la clienta",
+      "file": "modulo-06-preparacion-de-la-piel-y-tecnicas-de-limpieza/video-26-protocolo-de-acomodacion-y-preparacion-de-la.mp4"
+    },
+    {
+      "position": 28,
+      "module": "6. Preparación de la piel y técnicas de limpieza",
+      "title": "Higiene inicial y desmaquillado",
+      "file": "modulo-06-preparacion-de-la-piel-y-tecnicas-de-limpieza/video-27-tecnica-de-higiene-inicial-y-desmaquillado-fac.mp4"
+    },
+    {
+      "position": 29,
+      "module": "6. Preparación de la piel y técnicas de limpieza",
+      "title": "Retirada y secado",
+      "file": "modulo-06-preparacion-de-la-piel-y-tecnicas-de-limpieza/video-28-tecnicas-de-retirada-del-producto-y-secado-sua.mp4"
+    },
+    {
+      "position": 30,
+      "module": "6. Preparación de la piel y técnicas de limpieza",
+      "title": "Tonificar de verdad",
+      "file": "modulo-06-preparacion-de-la-piel-y-tecnicas-de-limpieza/video-29-tonificacion-y-reestablecimiento-del-ph.mp4"
+    },
+    {
+      "position": 31,
+      "module": "6. Preparación de la piel y técnicas de limpieza",
+      "title": "Confirmar el diagnóstico",
+      "file": "modulo-06-preparacion-de-la-piel-y-tecnicas-de-limpieza/video-30-inspeccion-detallada-post-limpieza-y-errores.mp4"
+    },
+    {
+      "position": 32,
+      "module": "7. Exfoliación, emoliencia y aparatología básica",
+      "title": "Elegir el exfoliante",
+      "file": "modulo-07-exfoliacion-emoliencia-y-aparatologia-basica/video-31-criterios-de-seleccion-y-aplicacion-de-exfolia.mp4"
+    },
+    {
+      "position": 33,
+      "module": "7. Exfoliación, emoliencia y aparatología básica",
+      "title": "Vapor de ozono y alternativas",
+      "file": "modulo-07-exfoliacion-emoliencia-y-aparatologia-basica/video-32-vapor-de-ozono-y-alternativas-termicas-emolien.mp4"
+    },
+    {
+      "position": 34,
+      "module": "7. Exfoliación, emoliencia y aparatología básica",
+      "title": "Aparatología básica",
+      "file": "modulo-07-exfoliacion-emoliencia-y-aparatologia-basica/video-33-aparatologia-basica-spatula-ultrasonica-y-alta.mp4"
+    },
+    {
+      "position": 35,
+      "module": "7. Exfoliación, emoliencia y aparatología básica",
+      "title": "Tolerancia y contraindicaciones",
+      "file": "modulo-07-exfoliacion-emoliencia-y-aparatologia-basica/video-34-protocolos-segun-tolerancia-y-contraindicacion.mp4"
+    },
+    {
+      "position": 36,
+      "module": "7. Exfoliación, emoliencia y aparatología básica",
+      "title": "Higiene de los equipos",
+      "file": "modulo-07-exfoliacion-emoliencia-y-aparatologia-basica/video-35-higiene-y-mantenimiento-del-equipamiento-facia.mp4"
+    },
+    {
+      "position": 37,
+      "module": "8. Extracción de comedones y manejo de la piel",
+      "title": "Tipología de lesiones",
+      "file": "modulo-08-extraccion-de-comedones-y-manejo-de-la-piel/video-36-tipologia-de-lesiones-comedones-abiertos.mp4"
+    },
+    {
+      "position": 38,
+      "module": "8. Extracción de comedones y manejo de la piel",
+      "title": "Extracción manual segura",
+      "file": "modulo-08-extraccion-de-comedones-y-manejo-de-la-piel/video-37-tecnica-de-extraccion-manual-segura-y-uso-de.mp4"
+    },
+    {
+      "position": 39,
+      "module": "8. Extracción de comedones y manejo de la piel",
+      "title": "Riesgos y cuándo detenerse",
+      "file": "modulo-08-extraccion-de-comedones-y-manejo-de-la-piel/video-38-riesgos-complicaciones-y-cuando-detenerse.mp4"
+    },
+    {
+      "position": 40,
+      "module": "8. Extracción de comedones y manejo de la piel",
+      "title": "Antisepsia y descongestión",
+      "file": "modulo-08-extraccion-de-comedones-y-manejo-de-la-piel/video-39-antisepsia-y-descongestion-post-extraccion.mp4"
+    },
+    {
+      "position": 41,
+      "module": "8. Extracción de comedones y manejo de la piel",
+      "title": "Registro y documentación",
+      "file": "modulo-08-extraccion-de-comedones-y-manejo-de-la-piel/video-40-registro-y-documentacion-de-complicaciones.mp4"
+    },
+    {
+      "position": 42,
+      "module": "9. Mascarillas, masaje cosmético y finalización",
+      "title": "Clasificación de mascarillas",
+      "file": "modulo-09-mascarillas-masaje-cosmetico-y-finalizacion/video-41-clasificacion-de-mascarillas-faciales-y-criter.mp4"
+    },
+    {
+      "position": 43,
+      "module": "9. Mascarillas, masaje cosmético y finalización",
+      "title": "Aplicación y retirada",
+      "file": "modulo-09-mascarillas-masaje-cosmetico-y-finalizacion/video-42-tecnica-de-aplicacion-y-retirada-de-mascarilla.mp4"
+    },
+    {
+      "position": 44,
+      "module": "9. Mascarillas, masaje cosmético y finalización",
+      "title": "Masaje cosmético",
+      "file": "modulo-09-mascarillas-masaje-cosmetico-y-finalizacion/video-43-maniobras-suaves-de-masaje-cosmetico.mp4"
+    },
+    {
+      "position": 45,
+      "module": "9. Mascarillas, masaje cosmético y finalización",
+      "title": "Sellado e hidratación",
+      "file": "modulo-09-mascarillas-masaje-cosmetico-y-finalizacion/video-44-protocolo-de-sellado-e-hidratacion-final.mp4"
+    },
+    {
+      "position": 46,
+      "module": "9. Mascarillas, masaje cosmético y finalización",
+      "title": "Fotoprotección solar",
+      "file": "modulo-09-mascarillas-masaje-cosmetico-y-finalizacion/video-45-fotoproteccion-solar-y-recomendaciones.mp4"
+    },
+    {
+      "position": 47,
+      "module": "10. Protocolo integral de limpieza facial",
+      "title": "El protocolo completo",
+      "file": "modulo-10-protocolo-integral-de-limpieza-facial/video-46-integracion-de-las-4-fases-del-metodo-piel-en.mp4"
+    },
+    {
+      "position": 48,
+      "module": "10. Protocolo integral de limpieza facial",
+      "title": "Preparar e identificar",
+      "file": "modulo-10-protocolo-integral-de-limpieza-facial/video-47-ejecucion-practica-paso-a-paso-en-modelo-real.mp4"
+    },
+    {
+      "position": 49,
+      "module": "10. Protocolo integral de limpieza facial",
+      "title": "Fase Ejecutar",
+      "file": "modulo-10-protocolo-integral-de-limpieza-facial/video-48-ejecucion-practica-paso-a-paso-en-modelo-real.mp4"
+    },
+    {
+      "position": 50,
+      "module": "10. Protocolo integral de limpieza facial",
+      "title": "Lograr continuidad",
+      "file": "modulo-10-protocolo-integral-de-limpieza-facial/video-49-ejecucion-practica-paso-a-paso-en-modelo-real.mp4"
+    },
+    {
+      "position": 51,
+      "module": "10. Protocolo integral de limpieza facial",
+      "title": "Evaluar resultados",
+      "file": "modulo-10-protocolo-integral-de-limpieza-facial/video-50-evaluacion-de-resultados-sin-promesas-irreales.mp4"
+    },
+    {
+      "position": 52,
+      "module": "11. Atención al cliente y experiencia profesional",
+      "title": "Recepción empática",
+      "file": "modulo-11-atencion-al-cliente-y-experiencia-profesional/video-51-protocolo-de-recepcion-y-comunicacion-empatica.mp4"
+    },
+    {
+      "position": 53,
+      "module": "11. Atención al cliente y experiencia profesional",
+      "title": "Explicar el tratamiento",
+      "file": "modulo-11-atencion-al-cliente-y-experiencia-profesional/video-52-como-explicar-el-tratamiento-limites-y-manejo.mp4"
+    },
+    {
+      "position": 54,
+      "module": "11. Atención al cliente y experiencia profesional",
+      "title": "Dudas e inconformidades",
+      "file": "modulo-11-atencion-al-cliente-y-experiencia-profesional/video-53-manejo-de-dudas-inconformidades-y-reacciones.mp4"
+    },
+    {
+      "position": 55,
+      "module": "11. Atención al cliente y experiencia profesional",
+      "title": "Rutina domiciliaria",
+      "file": "modulo-11-atencion-al-cliente-y-experiencia-profesional/video-54-diseno-de-la-rutina-domiciliaria-y-seguimiento.mp4"
+    },
+    {
+      "position": 56,
+      "module": "11. Atención al cliente y experiencia profesional",
+      "title": "Privacidad y fotografía",
+      "file": "modulo-11-atencion-al-cliente-y-experiencia-profesional/video-55-privacidad-manejo-de-registros-y-fotografia.mp4"
+    },
+    {
+      "position": 57,
+      "module": "12. Emprendimiento, evaluación y certificación",
+      "title": "Costos del servicio",
+      "file": "modulo-12-emprendimiento-evaluacion-y-certificacion/video-56-estructura-de-costos-insumos-y-tiempos-operati.mp4"
+    },
+    {
+      "position": 58,
+      "module": "12. Emprendimiento, evaluación y certificación",
+      "title": "Precio y ganancia",
+      "file": "modulo-12-emprendimiento-evaluacion-y-certificacion/video-57-definicion-de-precios-y-margen-de-ganancia-rea.mp4"
+    },
+    {
+      "position": 59,
+      "module": "12. Emprendimiento, evaluación y certificación",
+      "title": "Marketing educativo",
+      "file": "modulo-12-emprendimiento-evaluacion-y-certificacion/video-58-estrategias-de-marketing-educativo-y-contenido.mp4"
+    },
+    {
+      "position": 60,
+      "module": "12. Emprendimiento, evaluación y certificación",
+      "title": "Evaluación final",
+      "file": "modulo-12-emprendimiento-evaluacion-y-certificacion/video-59-instrucciones-para-la-evaluacion-teorico-pract.mp4"
+    },
+    {
+      "position": 61,
+      "module": "12. Emprendimiento, evaluación y certificación",
+      "title": "Cierre y certificación",
+      "file": "modulo-12-emprendimiento-evaluacion-y-certificacion/video-60-cierre-del-curso-y-proceso-de-certificacion.mp4"
+    }
+  ]
+}

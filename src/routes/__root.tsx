@@ -26,7 +26,7 @@ function NotFoundComponent() {
         <p className="mt-2 text-muted-foreground">Esta página no existe.</p>
         <Link
           to="/"
-          className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-xs uppercase tracking-widest text-primary-foreground"
+          className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-xs uppercase tracking-[0.12em] text-primary-foreground transition hover:bg-gold hover:text-white"
         >
           Volver al inicio
         </Link>
@@ -48,7 +48,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
             router.invalidate();
             reset();
           }}
-          className="mt-6 rounded-full bg-primary px-6 py-3 text-xs uppercase tracking-widest text-primary-foreground"
+          className="mt-6 rounded-full bg-primary px-6 py-3 text-xs uppercase tracking-[0.12em] text-primary-foreground transition hover:bg-gold hover:text-white"
         >
           Reintentar
         </button>
@@ -91,7 +91,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content: "Cursos online de cuidado facial con certificado al finalizar.",
       },
       { name: "twitter:image", content: OG_IMAGE },
-      { name: "theme-color", content: "#fbf9f6" },
+      { name: "theme-color", content: "#fcfaf7" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -99,22 +99,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Figtree:wght@400;500;600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@300;400;500;600&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico?v=20261026", sizes: "any" },
-      { rel: "icon", href: "/favicon.svg?v=20261026", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.ico?v=20261223", sizes: "48x48" },
       {
         rel: "icon",
-        href: "/favicon-48.png?v=20261026",
+        href: "/favicon-96.png?v=20261223",
         type: "image/png",
-        sizes: "48x48",
+        sizes: "96x96",
       },
       {
         rel: "apple-touch-icon",
-        href: "/apple-touch-icon.png?v=20261026",
+        href: "/apple-touch-icon.png?v=20261223",
         sizes: "180x180",
       },
-      { rel: "manifest", href: "/site.webmanifest?v=20261026" },
+      { rel: "manifest", href: "/site.webmanifest?v=20261223" },
     ],
   }),
   shellComponent: RootShell,

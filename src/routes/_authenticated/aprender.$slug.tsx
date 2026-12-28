@@ -5,8 +5,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Award, CheckCircle2, Circle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { toEmbedUrl } from "@/lib/courses";
-import { issueCertificate, submitQuiz } from "@/lib/academy.functions";
+import { issueCertificate, lessonVideo, submitQuiz } from "@/lib/academy.functions";
 
 export const Route = createFileRoute("/_authenticated/aprender/$slug")({
   head: () => ({
@@ -37,7 +36,7 @@ function Classroom() {
         .maybeSingle();
       if (!course) return null;
       const [
-        { data: enrolled },
+        { data: access },
         { data: lessons },
         { data: prog },
         { data: quiz },
@@ -45,7 +44,7 @@ function Classroom() {
         { data: cert },
         { data: profile },
       ] = await Promise.all([
-        supabase.rpc("is_enrolled", { _course_id: course.id }),
+        supabase.rpc("course_access", { _course_id: course.id }),
         supabase.from("lessons").select("*").eq("course_id", course.id).order("position"),
         supabase
           .from("lesson_progress")
@@ -70,7 +69,7 @@ function Classroom() {
       ]);
       return {
         course,
-        enrolled: !!enrolled,
+        access,
         lessons: lessons ?? [],
         done: new Set((prog ?? []).map((p) => p.lesson_id)),
         quiz: quiz ?? [],
@@ -88,20 +87,28 @@ function Classroom() {
 
   if (isLoading) return <p className="p-16 text-center text-muted-foreground">Cargando…</p>;
   if (!data) return <p className="p-16 text-center">Curso no encontrado.</p>;
-  if (!data.enrolled)
+  if (!data.access)
     return (
       <div className="p-16 text-center">
         <p>Aún no tienes acceso a este curso.</p>
         <Link
           to="/cursos/$slug"
           params={{ slug }}
-          className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-xs uppercase tracking-[0.2em] text-primary-foreground"
+          className="mt-6 inline-flex rounded-full bg-primary px-6 py-3 text-xs uppercase tracking-[0.12em] text-primary-foreground transition hover:bg-gold hover:text-white"
         >
           Ver curso
         </Link>
       </div>
     );
 
+  const reviewing = data.access === "review";
+  // Las lecciones seguidas del mismo módulo se muestran juntas.
+  const modules: { name: string | null; lessons: typeof data.lessons }[] = [];
+  for (const l of data.lessons) {
+    const last = modules.at(-1);
+    if (last && last.name === l.module) last.lessons.push(l);
+    else modules.push({ name: l.module, lessons: [l] });
+  }
   const allDone = data.lessons.every((l) => data.done.has(l.id));
   const lesson = data.lessons.find((l) => l.id === active);
   const refresh = () => qc.invalidateQueries({ queryKey: ["classroom", slug] });
@@ -121,13 +128,20 @@ function Classroom() {
 
   return (
     <div className="mx-auto grid max-w-6xl gap-8 px-6 py-10 md:grid-cols-[280px_1fr]">
-      <aside className="h-fit rounded-2xl border border-border bg-card p-4">
+      {reviewing && (
+        <p className="border border-gold/50 bg-card px-5 py-3 text-sm text-muted-foreground md:col-span-2">
+          <strong className="font-medium text-gold">Modo revisión.</strong> Ves el curso como lo
+          verá una alumna, sin comprarlo. El examen está abierto y no se emite certificado.
+        </p>
+      )}
+      <aside className="order-last h-fit border border-border bg-card p-4 md:sticky md:top-24 md:order-none md:max-h-[calc(100vh-7rem)] md:overflow-y-auto">
         <p className="eyebrow px-2">Curso</p>
         <h2 className="px-2 pt-1 text-2xl leading-tight">{data.course.title}</h2>
         <ul className="mt-4 space-y-1">
-          {data.lessons.map((l, i) => (
-            <li key={l.id}>
+          {modules.map((m) => {
+            const items = m.lessons.map((l) => (
               <button
+                key={l.id}
                 onClick={() => setActive(l.id)}
                 className={`flex w-full items-start gap-3 rounded-lg px-2 py-2.5 text-left text-sm ${active === l.id ? "bg-accent" : "hover:bg-muted"}`}
               >
@@ -137,11 +151,25 @@ function Classroom() {
                   <Circle className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                 )}
                 <span>
-                  {i + 1}. {l.title}
+                  {data.lessons.indexOf(l) + 1}. {l.title}
                 </span>
               </button>
-            </li>
-          ))}
+            ));
+            return (
+              <li key={m.lessons[0]!.id}>
+                {m.name ? (
+                  <details open={m.lessons.some((l) => l.id === active)}>
+                    <summary className="cursor-pointer rounded-lg px-2 py-2.5 text-sm font-medium hover:bg-muted">
+                      {m.name}
+                    </summary>
+                    {items}
+                  </details>
+                ) : (
+                  items
+                )}
+              </li>
+            );
+          })}
           <li>
             <button
               onClick={() => setActive("quiz")}
@@ -156,17 +184,7 @@ function Classroom() {
       <section>
         {lesson ? (
           <article>
-            {toEmbedUrl(lesson.video_url) && (
-              <div className="aspect-video overflow-hidden rounded-2xl bg-ink">
-                <iframe
-                  src={toEmbedUrl(lesson.video_url)!}
-                  title={lesson.title}
-                  className="h-full w-full"
-                  allow="accelerometer; autoplay; encrypted-media; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
-            )}
+            <LessonVideo key={lesson.id} lesson={lesson} reviewing={reviewing} />
             <h1 className="mt-8 text-4xl">{lesson.title}</h1>
             <div className="mt-4 whitespace-pre-line leading-relaxed text-muted-foreground">
               {lesson.content}
@@ -179,7 +197,7 @@ function Classroom() {
               ) : (
                 <button
                   onClick={() => markDone(lesson.id)}
-                  className="rounded-full bg-primary px-7 py-3.5 text-xs uppercase tracking-[0.2em] text-primary-foreground"
+                  className="rounded-full bg-primary px-7 py-3.5 text-xs uppercase tracking-[0.12em] text-primary-foreground transition hover:bg-gold hover:text-white"
                 >
                   Marcar como completada
                 </button>
@@ -190,7 +208,8 @@ function Classroom() {
           <QuizPanel
             courseId={data.course.id}
             quiz={data.quiz}
-            allDone={allDone}
+            allDone={allDone || reviewing}
+            reviewing={reviewing}
             best={data.best}
             certId={data.cert?.id}
             defaultName={data.fullName}
@@ -204,10 +223,53 @@ function Classroom() {
   );
 }
 
+function LessonVideo({
+  lesson,
+  reviewing,
+}: {
+  lesson: { id: string; title: string; video_url: string | null };
+  reviewing: boolean;
+}) {
+  const getVideo = useServerFn(lessonVideo);
+  const { data, isError } = useQuery({
+    queryKey: ["lesson-video", lesson.id, lesson.video_url],
+    enabled: !!lesson.video_url,
+    queryFn: () => getVideo({ data: { lessonId: lesson.id } }),
+    // El enlace vence a las 6 horas. No se renueva al volver a la pestaña para no cortar el video.
+    staleTime: 5 * 60 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+  if (!lesson.video_url)
+    return reviewing ? (
+      <div className="grid aspect-video place-items-center border border-dashed border-border bg-card text-sm text-muted-foreground">
+        Esta lección aún no tiene video.
+      </div>
+    ) : null;
+  return (
+    <div className="grid aspect-video place-items-center overflow-hidden bg-ink text-sm text-white/70">
+      {data?.url ? (
+        <iframe
+          src={data.url}
+          title={lesson.title}
+          className="h-full w-full"
+          allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+        />
+      ) : isError || data ? (
+        "No pudimos cargar el video. Recarga la página."
+      ) : (
+        "Cargando video…"
+      )}
+    </div>
+  );
+}
+
 function QuizPanel(props: {
   courseId: string;
   quiz: { id: string; question: string; options: unknown }[];
   allDone: boolean;
+  reviewing: boolean;
   best?: { score: number; passed: boolean } | undefined;
   certId?: string | undefined;
   defaultName: string;
@@ -224,12 +286,12 @@ function QuizPanel(props: {
 
   if (props.certId)
     return (
-      <div className="rounded-2xl border border-border bg-card p-10 text-center">
+      <div className="border border-border bg-card p-10 text-center">
         <Award className="mx-auto h-10 w-10 text-gold" />
         <h1 className="mt-4 text-4xl">¡Curso completado!</h1>
         <button
           onClick={() => props.onCert(props.certId!)}
-          className="mt-6 rounded-full bg-gold px-7 py-3.5 text-xs uppercase tracking-[0.2em] text-gold-foreground"
+          className="mt-6 rounded-full bg-gold px-7 py-3.5 text-xs uppercase tracking-[0.12em] text-gold-foreground"
         >
           Ver mi certificado
         </button>
@@ -238,7 +300,7 @@ function QuizPanel(props: {
 
   if (!props.allDone)
     return (
-      <div className="rounded-2xl border border-border bg-card p-10 text-center">
+      <div className="border border-border bg-card p-10 text-center">
         <h1 className="text-4xl">Examen final</h1>
         <p className="mt-3 text-muted-foreground">
           Completa todas las lecciones para desbloquear el examen.
@@ -247,6 +309,16 @@ function QuizPanel(props: {
     );
 
   const passed = result?.passed || props.best?.passed;
+
+  if (!passed && !props.quiz.length)
+    return (
+      <div className="border border-border bg-card p-10 text-center">
+        <h1 className="text-4xl">Examen final</h1>
+        <p className="mt-3 text-muted-foreground">
+          El examen de este curso aún no está disponible.
+        </p>
+      </div>
+    );
 
   async function doSubmit() {
     if (Object.keys(answers).length < props.quiz.length) {
@@ -263,6 +335,8 @@ function QuizPanel(props: {
           : `Obtuviste ${r.score}%. Necesitas ${props.passScore}%.`,
       );
       props.onChange();
+    } catch (e) {
+      toast.error((e as Error).message);
     } finally {
       setBusy(false);
     }
@@ -279,9 +353,20 @@ function QuizPanel(props: {
     }
   }
 
+  if (passed && props.reviewing)
+    return (
+      <div className="border border-border bg-card p-10">
+        <p className="eyebrow">Aprobado · {result?.score ?? props.best?.score}%</p>
+        <h1 className="mt-3 text-4xl">El examen funciona</h1>
+        <p className="mt-3 text-muted-foreground">
+          Aquí la alumna escribe su nombre y recibe el certificado. En modo revisión no se emite.
+        </p>
+      </div>
+    );
+
   if (passed)
     return (
-      <div className="rounded-2xl border border-border bg-card p-10">
+      <div className="border border-border bg-card p-10">
         <p className="eyebrow">Aprobado · {result?.score ?? props.best?.score}%</p>
         <h1 className="mt-3 text-4xl">
           Tu <em className="text-gold">certificado</em>
@@ -299,7 +384,7 @@ function QuizPanel(props: {
         <button
           onClick={doIssue}
           disabled={busy || name.trim().length < 3}
-          className="mt-5 rounded-full bg-gold px-7 py-3.5 text-xs uppercase tracking-[0.2em] text-gold-foreground disabled:opacity-60"
+          className="mt-5 rounded-full bg-gold px-7 py-3.5 text-xs uppercase tracking-[0.12em] text-gold-foreground disabled:opacity-60"
         >
           Emitir certificado
         </button>
@@ -312,7 +397,7 @@ function QuizPanel(props: {
       <h1 className="mt-3 text-4xl">Pon a prueba lo aprendido</h1>
       <ol className="mt-8 space-y-6">
         {props.quiz.map((q, i) => (
-          <li key={q.id} className="rounded-2xl border border-border bg-card p-6">
+          <li key={q.id} className="border border-border bg-card p-6">
             <p className="font-medium">
               {i + 1}. {q.question}
             </p>
@@ -339,7 +424,7 @@ function QuizPanel(props: {
       <button
         onClick={doSubmit}
         disabled={busy}
-        className="mt-8 rounded-full bg-primary px-7 py-3.5 text-xs uppercase tracking-[0.2em] text-primary-foreground disabled:opacity-60"
+        className="mt-8 rounded-full bg-primary px-7 py-3.5 text-xs uppercase tracking-[0.12em] text-primary-foreground transition hover:bg-gold hover:text-white disabled:opacity-60"
       >
         {busy ? "Calificando…" : "Enviar respuestas"}
       </button>

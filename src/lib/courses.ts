@@ -20,16 +20,6 @@ export function formatCOP(v: number) {
   }).format(v);
 }
 
-/** Converts YouTube/Vimeo watch links to embeddable URLs. */
-export function toEmbedUrl(url: string | null | undefined): string | null {
-  if (!url) return null;
-  const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/);
-  if (yt) return `https://www.youtube.com/embed/${yt[1]}`;
-  const vm = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-  if (vm) return `https://player.vimeo.com/video/${vm[1]}`;
-  return url;
-}
-
 /** Score percentage, rounded. */
 export function scorePercent(correct: number, total: number) {
   if (total <= 0) return 0;

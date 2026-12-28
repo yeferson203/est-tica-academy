@@ -49,6 +49,35 @@ export type Database = {
           },
         ];
       };
+      course_access_grants: {
+        Row: {
+          course_id: string | null;
+          created_at: string;
+          email: string;
+          id: string;
+        };
+        Insert: {
+          course_id?: string | null;
+          created_at?: string;
+          email: string;
+          id?: string;
+        };
+        Update: {
+          course_id?: string | null;
+          created_at?: string;
+          email?: string;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "course_access_grants_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       courses: {
         Row: {
           created_at: string;
@@ -171,6 +200,7 @@ export type Database = {
           course_id: string;
           created_at: string;
           id: string;
+          module: string | null;
           position: number;
           title: string;
           video_url: string | null;
@@ -180,6 +210,7 @@ export type Database = {
           course_id: string;
           created_at?: string;
           id?: string;
+          module?: string | null;
           position?: number;
           title: string;
           video_url?: string | null;
@@ -189,6 +220,7 @@ export type Database = {
           course_id?: string;
           created_at?: string;
           id?: string;
+          module?: string | null;
           position?: number;
           title?: string;
           video_url?: string | null;
@@ -338,10 +370,22 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_access_list: {
+        Args: never;
+        Returns: {
+          course_id: string | null;
+          created_at: string;
+          email: string;
+          id: string;
+          joined: boolean;
+        }[];
+      };
+      course_access: { Args: { _course_id: string }; Returns: string | null };
       course_outline: {
         Args: { _course_id: string };
         Returns: {
           id: string;
+          module: string | null;
           position: number;
           title: string;
         }[];
@@ -355,6 +399,15 @@ export type Database = {
           question: string;
         }[];
       };
+      get_certificate: {
+        Args: { _id: string };
+        Returns: {
+          code: string;
+          course_title: string;
+          full_name: string;
+          issued_at: string;
+        }[];
+      };
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"];
@@ -363,6 +416,7 @@ export type Database = {
         Returns: boolean;
       };
       is_enrolled: { Args: { _course_id: string }; Returns: boolean };
+      my_courses: { Args: never; Returns: { access: string; course_id: string }[] };
     };
     Enums: {
       app_role: "admin" | "user";

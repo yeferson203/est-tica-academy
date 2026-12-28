@@ -116,8 +116,8 @@ function CoursePage() {
     }
     setPaying(true);
     try {
-      const r = await checkout({ data: { courseId: course!.id, origin: window.location.origin } });
-      if (r.free) navigate({ to: "/aprender/$slug", params: { slug } });
+      const r = await checkout({ data: { courseId: course!.id } });
+      if (r.hasAccess) navigate({ to: "/aprender/$slug", params: { slug } });
       else if (r.url) window.location.href = r.url;
     } catch (e) {
       toast.error((e as Error).message);
@@ -126,7 +126,7 @@ function CoursePage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-14">
+    <div className="mx-auto max-w-7xl px-6 lg:px-10 py-14">
       <div className="grid gap-12 md:grid-cols-[1.2fr_1fr]">
         <div>
           <p className="eyebrow">
@@ -137,9 +137,12 @@ function CoursePage() {
           <p className="mt-6 leading-relaxed text-muted-foreground">{course.description}</p>
 
           <h2 className="mt-12 text-3xl">Contenido del curso</h2>
-          <ol className="mt-4 divide-y divide-border rounded-2xl border border-border bg-card">
+          <ol className="mt-4 divide-y divide-border border border-border bg-card">
             {outline.map((l, i) => (
-              <li key={l.id} className="flex items-center gap-4 px-5 py-4">
+              <li key={l.id} className="flex flex-wrap items-center gap-4 px-5 py-4">
+                {l.module && l.module !== outline[i - 1]?.module && (
+                  <span className="eyebrow w-full pt-2">{l.module}</span>
+                )}
                 <span className="font-serif text-2xl text-gold">
                   {String(i + 1).padStart(2, "0")}
                 </span>
@@ -156,7 +159,7 @@ function CoursePage() {
             </li>
           </ol>
         </div>
-        <aside className="h-fit overflow-hidden rounded-2xl border border-border bg-card md:sticky md:top-6">
+        <aside className="h-fit overflow-hidden border border-border bg-card md:sticky md:top-6">
           <img
             src={courseImage(course)}
             alt={course.title}
@@ -214,7 +217,7 @@ function CoursePage() {
               <Link
                 to="/aprender/$slug"
                 params={{ slug }}
-                className="mt-6 block rounded-full bg-primary py-4 text-center text-xs uppercase tracking-[0.2em] text-primary-foreground"
+                className="mt-6 block rounded-full bg-primary py-4 text-center text-xs uppercase tracking-[0.12em] text-primary-foreground transition hover:bg-gold hover:text-white"
               >
                 {paymentApprovedForCourse ? "Comprado · Empezar curso" : "Continuar curso"}
               </Link>
@@ -228,7 +231,7 @@ function CoursePage() {
                   (isPaymentReturn && !paymentIdIsValid) ||
                   (paymentIdIsValid && paymentConfirmation.isPending)
                 }
-                className="mt-6 w-full rounded-full bg-gold py-4 text-xs uppercase tracking-[0.2em] text-gold-foreground disabled:opacity-60"
+                className="mt-6 w-full rounded-full bg-gold py-4 text-xs uppercase tracking-[0.12em] text-gold-foreground disabled:opacity-60"
               >
                 {paying
                   ? "Redirigiendo…"

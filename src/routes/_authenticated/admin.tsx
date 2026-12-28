@@ -23,9 +23,9 @@ function AdminLayout() {
         No tienes permisos de administración.
       </p>
     );
-  const l = "rounded-full px-4 py-2 text-[0.7rem] uppercase tracking-[0.2em] hover:bg-accent";
+  const l = "rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.12em] hover:bg-accent";
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10">
+    <div className="mx-auto max-w-7xl px-6 lg:px-10 py-10">
       <p className="eyebrow">Panel</p>
       <h1 className="mt-2 text-5xl">Administración</h1>
       <nav className="mt-6 flex gap-2 border-b border-border pb-4">
@@ -39,6 +39,9 @@ function AdminLayout() {
         </Link>
         <Link to="/admin/alumnas" activeProps={{ className: "bg-accent" }} className={l}>
           Alumnas
+        </Link>
+        <Link to="/admin/accesos" activeProps={{ className: "bg-accent" }} className={l}>
+          Accesos
         </Link>
       </nav>
       <div className="mt-8">
