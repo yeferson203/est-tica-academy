@@ -1,5 +1,8 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/use-auth";
+import { practiceQueue } from "@/lib/practice.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -16,6 +19,12 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 function AdminLayout() {
   const { isAdmin, user } = useAuth();
+  const loadQueue = useServerFn(practiceQueue);
+  const { data: queue } = useQuery({
+    queryKey: ["practice-queue"],
+    enabled: isAdmin,
+    queryFn: () => loadQueue(),
+  });
   if (!user) return null;
   if (!isAdmin)
     return (
@@ -28,7 +37,7 @@ function AdminLayout() {
     <div className="mx-auto max-w-7xl px-6 lg:px-10 py-10">
       <p className="eyebrow">Panel</p>
       <h1 className="mt-2 text-5xl">Administración</h1>
-      <nav className="mt-6 flex gap-2 border-b border-border pb-4">
+      <nav className="mt-6 flex flex-wrap gap-2 border-b border-border pb-4">
         <Link
           to="/admin"
           activeOptions={{ exact: true }}
@@ -39,6 +48,9 @@ function AdminLayout() {
         </Link>
         <Link to="/admin/alumnas" activeProps={{ className: "bg-accent" }} className={l}>
           Alumnas
+        </Link>
+        <Link to="/admin/practicas" activeProps={{ className: "bg-accent" }} className={l}>
+          Prácticas{queue?.pending.length ? ` (${queue.pending.length})` : ""}
         </Link>
         <Link to="/admin/accesos" activeProps={{ className: "bg-accent" }} className={l}>
           Accesos

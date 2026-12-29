@@ -127,38 +127,18 @@ export const issueCertificate = createServerFn({ method: "POST" })
       .maybeSingle();
     if (existing) return { id: existing.id };
 
-    const [
-      { data: access },
-      { data: course },
-      { count: lessonCount },
-      { count: doneCount },
-      { data: best },
-    ] = await Promise.all([
-      context.supabase.rpc("course_access", { _course_id: data.courseId }),
-      supabaseAdmin.from("courses").select("title").eq("id", data.courseId).single(),
-      supabaseAdmin
-        .from("lessons")
-        .select("id", { count: "exact", head: true })
-        .eq("course_id", data.courseId),
-      supabaseAdmin
-        .from("lesson_progress")
-        .select("lesson_id", { count: "exact", head: true })
-        .eq("course_id", data.courseId)
-        .eq("user_id", uid),
-      supabaseAdmin
-        .from("quiz_attempts")
-        .select("score")
-        .eq("course_id", data.courseId)
+    const { assertCourseCompleted } = await import("./completion.server");
+    const { course, score } = await assertCourseCompleted(context.supabase, uid, data.courseId);
+    if (course.requires_practice) {
+      const { data: practice } = await supabaseAdmin
+        .from("practice_submissions")
+        .select("id")
         .eq("user_id", uid)
-        .eq("passed", true)
-        .order("score", { ascending: false })
-        .limit(1),
-    ]);
-    if (access === "review") throw new Error("En modo revisión no se emiten certificados");
-    if (access !== "student") throw new Error("No estás inscrita en este curso");
-    if (!lessonCount) throw new Error("Este curso aún no tiene lecciones");
-    if ((doneCount ?? 0) < lessonCount) throw new Error("Completa todas las lecciones primero");
-    if (!best?.length) throw new Error("Debes aprobar el examen final");
+        .eq("course_id", data.courseId)
+        .eq("status", "approved")
+        .maybeSingle();
+      if (!practice) throw new Error("Tu práctica aún no está aprobada");
+    }
 
     await supabaseAdmin.from("profiles").update({ full_name: data.fullName }).eq("id", uid);
     const { data: cert, error } = await supabaseAdmin
@@ -167,8 +147,8 @@ export const issueCertificate = createServerFn({ method: "POST" })
         user_id: uid,
         course_id: data.courseId,
         full_name: data.fullName,
-        course_title: course!.title,
-        score: best[0]!.score,
+        course_title: course.title,
+        score,
       })
       .select("id")
       .single();

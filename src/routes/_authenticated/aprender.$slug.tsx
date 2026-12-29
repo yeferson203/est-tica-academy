@@ -3,8 +3,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Award, CheckCircle2, Circle, FolderOpen } from "lucide-react";
+import { Award, CheckCircle2, Circle, FolderOpen, Video } from "lucide-react";
 import { CourseLibrary, FileList } from "@/components/course-files";
+import { PracticePanel } from "@/components/practice-panel";
 import { supabase } from "@/integrations/supabase/client";
 import { issueCertificate, lessonVideo, submitQuiz } from "@/lib/academy.functions";
 
@@ -24,7 +25,7 @@ function Classroom() {
   const { slug } = Route.useParams();
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const [active, setActive] = useState<string | "quiz" | "library" | null>(null);
+  const [active, setActive] = useState<string | "quiz" | "library" | "practice" | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["classroom", slug],
@@ -45,6 +46,7 @@ function Classroom() {
         { data: cert },
         { data: profile },
         files,
+        practice,
       ] = await Promise.all([
         supabase.rpc("course_access", { _course_id: course.id }),
         supabase.from("lessons").select("*").eq("course_id", course.id).order("position"),
@@ -73,11 +75,19 @@ function Classroom() {
           .select("id, section, title, path, size_bytes, lesson_files(lesson_id)")
           .eq("course_id", course.id)
           .order("position"),
+        supabase
+          .from("practice_submissions")
+          .select("*")
+          .eq("course_id", course.id)
+          .eq("user_id", u.user!.id)
+          .order("created_at", { ascending: false }),
       ]);
       // Sin documentos el curso se puede seguir igual.
       if (files.error) console.error("Could not load course files:", files.error);
+      if (practice.error) console.error("Could not load practice:", practice.error);
       return {
         course,
+        practice: practice.data ?? [],
         files: files.data ?? [],
         access,
         lessons: lessons ?? [],
@@ -191,6 +201,16 @@ function Classroom() {
               </button>
             </li>
           )}
+          {data.course.requires_practice && (
+            <li>
+              <button
+                onClick={() => setActive("practice")}
+                className={`flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-sm ${active === "practice" ? "bg-accent" : "hover:bg-muted"}`}
+              >
+                <Video className="h-4 w-4 text-gold" /> Práctica final
+              </button>
+            </li>
+          )}
           <li>
             <button
               onClick={() => setActive("quiz")}
@@ -233,6 +253,16 @@ function Classroom() {
           </article>
         ) : active === "library" ? (
           <CourseLibrary files={data.files} />
+        ) : active === "practice" ? (
+          <PracticePanel
+            courseId={data.course.id}
+            userId={data.userId}
+            submissions={data.practice}
+            unlocked={allDone && !!data.best?.passed}
+            reviewing={reviewing}
+            onChange={refresh}
+            onCertificate={() => setActive("quiz")}
+          />
         ) : (
           <QuizPanel
             courseId={data.course.id}
@@ -243,6 +273,10 @@ function Classroom() {
             certId={data.cert?.id}
             defaultName={data.fullName}
             passScore={data.course.pass_score}
+            practicePending={
+              data.course.requires_practice && data.practice[0]?.status !== "approved"
+            }
+            onPractice={() => setActive("practice")}
             onChange={refresh}
             onCert={(id) => navigate({ to: "/certificado/$id", params: { id } })}
           />
@@ -303,6 +337,8 @@ function QuizPanel(props: {
   certId?: string | undefined;
   defaultName: string;
   passScore: number;
+  practicePending: boolean;
+  onPractice: () => void;
   onChange: () => void;
   onCert: (id: string) => void;
 }) {
@@ -388,8 +424,27 @@ function QuizPanel(props: {
         <p className="eyebrow">Aprobado · {result?.score ?? props.best?.score}%</p>
         <h1 className="mt-3 text-4xl">El examen funciona</h1>
         <p className="mt-3 text-muted-foreground">
-          Aquí la alumna escribe su nombre y recibe el certificado. En modo revisión no se emite.
+          {props.practicePending
+            ? "Aquí la alumna pasa a su práctica final. Cuando la apruebes, escribe su nombre y recibe el certificado. En modo revisión no se emite."
+            : "Aquí la alumna escribe su nombre y recibe el certificado. En modo revisión no se emite."}
         </p>
+      </div>
+    );
+
+  if (passed && props.practicePending)
+    return (
+      <div className="border border-border bg-card p-10">
+        <p className="eyebrow">Examen aprobado · {result?.score ?? props.best?.score}%</p>
+        <h1 className="mt-3 text-4xl">Ahora, tu práctica final</h1>
+        <p className="mt-3 text-muted-foreground">
+          Tu certificado se habilita cuando Lorena apruebe el video de tu práctica.
+        </p>
+        <button
+          onClick={props.onPractice}
+          className="mt-6 rounded-full bg-gold px-7 py-3.5 text-xs uppercase tracking-[0.12em] text-gold-foreground"
+        >
+          Ir a mi práctica
+        </button>
       </div>
     );
 

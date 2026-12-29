@@ -22,6 +22,7 @@ import { Route as CursosSlugRouteImport } from './routes/cursos.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAccesosRouteImport } from './routes/_authenticated/admin.accesos'
 import { Route as AuthenticatedAdminAlumnasRouteImport } from './routes/_authenticated/admin.alumnas'
+import { Route as AuthenticatedAdminPracticasRouteImport } from './routes/_authenticated/admin.practicas'
 import { Route as AuthenticatedAprenderSlugRouteImport } from './routes/_authenticated/aprender.$slug'
 import { Route as ApiPublicMercadopagoWebhookRouteImport } from './routes/api/public/mercadopago-webhook'
 import { Route as AuthenticatedAdminCursosIdRouteImport } from './routes/_authenticated/admin.cursos.$id'
@@ -92,6 +93,12 @@ const AuthenticatedAdminAlumnasRoute =
     path: '/alumnas',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminPracticasRoute =
+  AuthenticatedAdminPracticasRouteImport.update({
+    id: '/practicas',
+    path: '/practicas',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAprenderSlugRoute =
   AuthenticatedAprenderSlugRouteImport.update({
     id: '/aprender/$slug',
@@ -123,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/cursos/$slug': typeof CursosSlugRoute
   '/admin/accesos': typeof AuthenticatedAdminAccesosRoute
   '/admin/alumnas': typeof AuthenticatedAdminAlumnasRoute
+  '/admin/practicas': typeof AuthenticatedAdminPracticasRoute
   '/aprender/$slug': typeof AuthenticatedAprenderSlugRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -139,6 +147,7 @@ export interface FileRoutesByTo {
   '/cursos/$slug': typeof CursosSlugRoute
   '/admin/accesos': typeof AuthenticatedAdminAccesosRoute
   '/admin/alumnas': typeof AuthenticatedAdminAlumnasRoute
+  '/admin/practicas': typeof AuthenticatedAdminPracticasRoute
   '/aprender/$slug': typeof AuthenticatedAprenderSlugRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -158,6 +167,7 @@ export interface FileRoutesById {
   '/cursos/$slug': typeof CursosSlugRoute
   '/_authenticated/admin/accesos': typeof AuthenticatedAdminAccesosRoute
   '/_authenticated/admin/alumnas': typeof AuthenticatedAdminAlumnasRoute
+  '/_authenticated/admin/practicas': typeof AuthenticatedAdminPracticasRoute
   '/_authenticated/aprender/$slug': typeof AuthenticatedAprenderSlugRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/cursos/$slug'
     | '/admin/accesos'
     | '/admin/alumnas'
+    | '/admin/practicas'
     | '/aprender/$slug'
     | '/api/public/mercadopago-webhook'
     | '/admin/'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/cursos/$slug'
     | '/admin/accesos'
     | '/admin/alumnas'
+    | '/admin/practicas'
     | '/aprender/$slug'
     | '/api/public/mercadopago-webhook'
     | '/admin'
@@ -211,6 +223,7 @@ export interface FileRouteTypes {
     | '/cursos/$slug'
     | '/_authenticated/admin/accesos'
     | '/_authenticated/admin/alumnas'
+    | '/_authenticated/admin/practicas'
     | '/_authenticated/aprender/$slug'
     | '/api/public/mercadopago-webhook'
     | '/_authenticated/admin/'
@@ -321,6 +334,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAlumnasRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/practicas': {
+      id: '/_authenticated/admin/practicas'
+      path: '/practicas'
+      fullPath: '/admin/practicas'
+      preLoaderRoute: typeof AuthenticatedAdminPracticasRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/aprender/$slug': {
       id: '/_authenticated/aprender/$slug'
       path: '/aprender/$slug'
@@ -348,6 +368,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminAccesosRoute: typeof AuthenticatedAdminAccesosRoute
   AuthenticatedAdminAlumnasRoute: typeof AuthenticatedAdminAlumnasRoute
+  AuthenticatedAdminPracticasRoute: typeof AuthenticatedAdminPracticasRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminCursosIdRoute: typeof AuthenticatedAdminCursosIdRoute
 }
@@ -355,6 +376,7 @@ interface AuthenticatedAdminRouteChildren {
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminAccesosRoute: AuthenticatedAdminAccesosRoute,
   AuthenticatedAdminAlumnasRoute: AuthenticatedAdminAlumnasRoute,
+  AuthenticatedAdminPracticasRoute: AuthenticatedAdminPracticasRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminCursosIdRoute: AuthenticatedAdminCursosIdRoute,
 }

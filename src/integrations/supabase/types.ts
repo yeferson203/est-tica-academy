@@ -8,6 +8,12 @@ export type Database = {
   };
   public: {
     Tables: {
+      admin_emails: {
+        Row: { email: string };
+        Insert: { email: string };
+        Update: { email?: string };
+        Relationships: [];
+      };
       certificates: {
         Row: {
           code: string;
@@ -124,6 +130,7 @@ export type Database = {
       };
       courses: {
         Row: {
+          requires_practice: boolean;
           created_at: string;
           description: string | null;
           duration: string | null;
@@ -138,6 +145,7 @@ export type Database = {
           title: string;
         };
         Insert: {
+          requires_practice?: boolean;
           created_at?: string;
           description?: string | null;
           duration?: string | null;
@@ -152,6 +160,7 @@ export type Database = {
           title: string;
         };
         Update: {
+          requires_practice?: boolean;
           created_at?: string;
           description?: string | null;
           duration?: string | null;
@@ -309,6 +318,65 @@ export type Database = {
           },
         ];
       };
+      practice_submissions: {
+        Row: {
+          course_id: string;
+          created_at: string;
+          did_well: string | null;
+          id: string;
+          levels: Json | null;
+          reasons: string[];
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          score: number | null;
+          status: string;
+          submitted_at: string | null;
+          to_improve: string | null;
+          user_id: string;
+          video_id: string;
+        };
+        Insert: {
+          course_id: string;
+          created_at?: string;
+          did_well?: string | null;
+          id?: string;
+          levels?: Json | null;
+          reasons?: string[];
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          score?: number | null;
+          status?: string;
+          submitted_at?: string | null;
+          to_improve?: string | null;
+          user_id: string;
+          video_id: string;
+        };
+        Update: {
+          course_id?: string;
+          created_at?: string;
+          did_well?: string | null;
+          id?: string;
+          levels?: Json | null;
+          reasons?: string[];
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          score?: number | null;
+          status?: string;
+          submitted_at?: string | null;
+          to_improve?: string | null;
+          user_id?: string;
+          video_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "practice_submissions_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           avatar_url: string | null;
@@ -454,6 +522,7 @@ export type Database = {
           joined: boolean;
         }[];
       };
+      admin_list: { Args: never; Returns: { email: string; joined: boolean }[] };
       course_access: { Args: { _course_id: string }; Returns: string | null };
       course_outline: {
         Args: { _course_id: string };

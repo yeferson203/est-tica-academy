@@ -30,12 +30,16 @@ npm run build
 
 ## Acceso por correo y revisión de cursos
 
-En **Administrar → Accesos** se escribe el correo de una persona y se elige si revisa todos los cursos (también borradores) o entra como alumna a uno. Al iniciar sesión con ese correo ya tiene acceso, sin comprar. Requiere ejecutar antes `supabase/migrations/20261228000000_email_access.sql`. La edición sigue reservada a la única cuenta administradora.
+En **Administrar → Accesos** se escribe el correo de una persona y se elige si revisa todos los cursos (también borradores) o entra como alumna a uno. Al iniciar sesión con ese correo ya tiene acceso, sin comprar. Requiere ejecutar antes `supabase/migrations/20261228000000_email_access.sql`. La edición sigue reservada a las cuentas administradoras: sus correos están en la tabla `admin_emails` y se agregan o se quitan ahí mismo, en Accesos. Siempre debe quedar al menos una.
 
 ## Videos con Bunny Stream
 
 1. Ejecuta `supabase/cursos/limpieza-facial-metodo-piel.sql` en Supabase: crea el curso como borrador.
-2. En Bunny crea una biblioteca de Stream y activa *Embed view token authentication* en Security.
-3. Guarda en `.env.local` (nunca en GitHub): `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_API_KEY` (clave de la biblioteca) y `BUNNY_STREAM_TOKEN_KEY` (clave de Security, es otra). En Netlify solo hace falta `BUNNY_STREAM_TOKEN_KEY`.
+2. En Bunny crea una biblioteca de Stream y activa _Embed view token authentication_ en Security.
+3. Guarda en `.env.local` (nunca en GitHub): `BUNNY_STREAM_LIBRARY_ID`, `BUNNY_STREAM_API_KEY` (clave de la biblioteca) y `BUNNY_STREAM_TOKEN_KEY` (clave de Security, es otra). En Netlify hacen falta las tres: las dos primeras permiten que las alumnas suban su video práctico.
 4. `node --env-file=.env.local scripts/subir-videos-bunny.mjs supabase/cursos/limpieza-facial-metodo-piel.json "carpeta con los videos exportados"`
 5. Ejecuta en Supabase el archivo `-videos.sql` que deja el programa.
+
+## Práctica final
+
+La alumna envía su video (directo a Bunny) y tres documentos (carpeta privada `entregas` de Supabase). Se califica en **Administrar → Prácticas** con la rúbrica R35: se aprueba con 80 puntos y sin motivos de repetición. El certificado solo sale con la práctica aprobada en los cursos con `requires_practice`. Antes de publicar esta versión hay que ejecutar `supabase/migrations/20261230000000_practice.sql` y poner en Netlify las variables de Bunny.

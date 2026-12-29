@@ -25,7 +25,7 @@ export const Route = createFileRoute("/")({
         property: "og:description",
         content: "Cursos en video de cuidado facial con certificado al finalizar.",
       },
-      { property: "og:url", content: "https://academialorenabahos.netlify.app/" },
+      { property: "og:url", content: "https://academia.mglorenabahos.com/" },
       { name: "twitter:title", content: "Academia Lorena Bahos · Cursos de estética" },
       {
         name: "twitter:description",

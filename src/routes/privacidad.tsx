@@ -54,6 +54,11 @@ function PrivacyPolicy() {
             tratamiento que otorgas al iniciar sesión.
           </p>
           <p className="mt-3">
+            Si envías una práctica final, tratamos el video y los documentos que subes, que pueden
+            mostrar la imagen y los datos de tu modelo. Debes contar con su autorización firmada.
+            Solo los ven las personas que evalúan en la academia.
+          </p>
+          <p className="mt-3">
             La plataforma no recibe ni almacena el número completo de tu tarjeta ni el código de
             seguridad: esos datos los gestiona Mercado Pago. No solicitamos datos sensibles para
             acceder a los cursos; evita incluirlos en comunicaciones de soporte.
@@ -65,7 +70,9 @@ function PrivacyPolicy() {
           <ul className="mt-3 list-disc space-y-2 pl-6">
             <li>Crear y proteger tu cuenta, autenticarte y atender solicitudes de soporte.</li>
             <li>Procesar inscripciones y pagos, validar transacciones y habilitar los cursos.</li>
-            <li>Guardar el avance, gestionar evaluaciones y emitir certificados.</li>
+            <li>
+              Guardar el avance, gestionar evaluaciones teóricas y prácticas, y emitir certificados.
+            </li>
             <li>Prevenir fraude, mantener la seguridad y resolver incidentes técnicos.</li>
             <li>Cumplir obligaciones legales, contables y atender requerimientos de autoridad.</li>
           </ul>
@@ -81,10 +88,11 @@ function PrivacyPolicy() {
           <p className="mt-3">
             Para prestar el servicio utilizamos Google para el inicio de sesión; Supabase para
             autenticación y almacenamiento de la cuenta y actividad académica; Mercado Pago para
-            procesar pagos; Netlify para alojamiento y entrega de la aplicación; y Google Fonts para
-            cargar tipografías. Estos proveedores reciben los datos técnicos o personales necesarios
-            para prestar sus servicios y pueden tratarlos desde otros países de acuerdo con sus
-            propias condiciones y medidas de protección.
+            procesar pagos; Bunny para alojar los videos del curso y de las prácticas; Netlify para
+            alojamiento y entrega de la aplicación; y Google Fonts para cargar tipografías. Estos
+            proveedores reciben los datos técnicos o personales necesarios para prestar sus
+            servicios y pueden tratarlos desde otros países de acuerdo con sus propias condiciones y
+            medidas de protección.
           </p>
           <p className="mt-3">
             No vendemos tus datos. Solo los compartimos con estos proveedores, con autoridades

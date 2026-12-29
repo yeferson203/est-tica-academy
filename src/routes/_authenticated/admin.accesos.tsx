@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Trash2 } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin/accesos")({
@@ -10,23 +11,27 @@ export const Route = createFileRoute("/_authenticated/admin/accesos")({
 });
 
 const REVIEW = "review";
+const ADMIN = "admin";
 const field = "w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm";
 
 function Access() {
   const qc = useQueryClient();
+  const { user } = useAuth();
   const [email, setEmail] = useState("");
   const [target, setTarget] = useState(REVIEW);
   const [busy, setBusy] = useState(false);
   const { data, error } = useQuery({
     queryKey: ["admin-access"],
     queryFn: async () => {
-      const [grants, courses] = await Promise.all([
+      const [admins, grants, courses] = await Promise.all([
+        supabase.rpc("admin_list"),
         supabase.rpc("admin_access_list"),
         supabase.from("courses").select("id,title,published").order("created_at"),
       ]);
+      if (admins.error) throw admins.error;
       if (grants.error) throw grants.error;
       if (courses.error) throw courses.error;
-      return { grants: grants.data, courses: courses.data };
+      return { admins: admins.data, grants: grants.data, courses: courses.data };
     },
   });
   const refresh = () => qc.invalidateQueries({ queryKey: ["admin-access"] });
@@ -34,10 +39,20 @@ function Access() {
   async function add(e: React.FormEvent) {
     e.preventDefault();
     const clean = email.trim().toLowerCase();
+    if (
+      target === ADMIN &&
+      !confirm(
+        `¿Hacer administradora a la cuenta ${clean}?\n\nPodrá editar cursos, ver alumnas y pagos, calificar y dar o quitar accesos, también el tuyo.`,
+      )
+    )
+      return;
     setBusy(true);
-    const { error: addError } = await supabase
-      .from("course_access_grants")
-      .insert({ email: clean, course_id: target === REVIEW ? null : target });
+    const { error: addError } =
+      target === ADMIN
+        ? await supabase.from("admin_emails").insert({ email: clean })
+        : await supabase
+            .from("course_access_grants")
+            .insert({ email: clean, course_id: target === REVIEW ? null : target });
     setBusy(false);
     if (addError) {
       toast.error(
@@ -51,6 +66,7 @@ function Access() {
     }
     toast.success(`Listo. ${clean} entrará al iniciar sesión con ese correo.`);
     setEmail("");
+    setTarget(REVIEW);
     refresh();
   }
 
@@ -61,6 +77,27 @@ function Access() {
       .delete()
       .eq("id", id);
     if (removeError) toast.error(removeError.message);
+    refresh();
+  }
+
+  async function removeAdmin(who: string) {
+    const self = who === user?.email?.toLowerCase();
+    if (
+      !confirm(
+        self
+          ? "¿Quitarte a ti el permiso de administración? Ya no podrás volver a entrar a este panel."
+          : `¿Quitar a ${who} el permiso de administración?`,
+      )
+    )
+      return;
+    const { error: removeError } = await supabase.from("admin_emails").delete().eq("email", who);
+    if (removeError)
+      toast.error(
+        removeError.message.includes("LAST_ADMIN")
+          ? "Debe quedar al menos una cuenta administradora que ya haya entrado"
+          : removeError.message,
+      );
+    else if (self) await qc.invalidateQueries({ queryKey: ["is-admin"] });
     refresh();
   }
 
@@ -98,6 +135,7 @@ function Access() {
           </span>
           <select value={target} onChange={(e) => setTarget(e.target.value)} className={field}>
             <option value={REVIEW}>Revisar todos los cursos (también borradores)</option>
+            <option value={ADMIN}>Administradora: control total de la academia</option>
             {data.courses.map((c) => (
               <option key={c.id} value={c.id}>
                 Alumna de: {c.title}
@@ -114,7 +152,27 @@ function Access() {
         </button>
       </form>
 
-      <ul className="mt-8 divide-y divide-border border border-border bg-card">
+      <h3 className="mt-10 text-2xl">Administran la academia</h3>
+      <ul className="mt-4 divide-y divide-border border border-border bg-card">
+        {data.admins.map((a) => (
+          <li key={a.email} className="flex items-center gap-4 px-6 py-4">
+            <p className="min-w-0 flex-1 break-all">{a.email}</p>
+            <span className={`text-xs ${a.joined ? "text-gold" : "text-muted-foreground"}`}>
+              {a.joined ? "Ya tiene cuenta" : "Aún no ingresa"}
+            </span>
+            <button
+              onClick={() => removeAdmin(a.email)}
+              aria-label={`Quitar administración de ${a.email}`}
+              className="p-2 text-destructive"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <h3 className="mt-10 text-2xl">Revisan o estudian sin pagar</h3>
+      <ul className="mt-4 divide-y divide-border border border-border bg-card">
         {data.grants.length === 0 && (
           <li className="p-6 text-sm text-muted-foreground">Aún no has dado acceso a nadie.</li>
         )}

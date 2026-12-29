@@ -16,7 +16,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { SiteHeader, SiteFooter, CookieNotice } from "@/components/site-chrome";
 
 // Versioned so WhatsApp/Facebook re-fetch the preview instead of reusing a stale cached copy.
-const OG_IMAGE = "https://academialorenabahos.netlify.app/og-image.jpg?v=20261026b";
+const OG_IMAGE = "https://academia.mglorenabahos.com/og-image.jpg?v=20261026b";
 
 function NotFoundComponent() {
   return (
