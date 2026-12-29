@@ -7,6 +7,7 @@ import { Award, CheckCircle2, Circle, FolderOpen, Video } from "lucide-react";
 import { CourseLibrary, FileList } from "@/components/course-files";
 import { PracticePanel } from "@/components/practice-panel";
 import { supabase } from "@/integrations/supabase/client";
+import { MAX_QUIZ_ATTEMPTS } from "@/lib/courses";
 import { issueCertificate, lessonVideo, submitQuiz } from "@/lib/academy.functions";
 
 export const Route = createFileRoute("/_authenticated/aprender/$slug")({
@@ -61,8 +62,7 @@ function Classroom() {
           .select("score,passed")
           .eq("course_id", course.id)
           .eq("user_id", u.user!.id)
-          .order("score", { ascending: false })
-          .limit(1),
+          .order("score", { ascending: false }),
         supabase
           .from("certificates")
           .select("id")
@@ -94,6 +94,7 @@ function Classroom() {
         done: new Set((prog ?? []).map((p) => p.lesson_id)),
         quiz: quiz ?? [],
         best: attempts?.[0],
+        attemptsUsed: attempts?.length ?? 0,
         cert,
         fullName: profile?.full_name ?? u.user!.user_metadata?.["full_name"] ?? "",
         userId: u.user!.id,
@@ -258,7 +259,7 @@ function Classroom() {
             courseId={data.course.id}
             userId={data.userId}
             submissions={data.practice}
-            unlocked={allDone && !!data.best?.passed}
+            unlocked={allDone}
             reviewing={reviewing}
             onChange={refresh}
             onCertificate={() => setActive("quiz")}
@@ -273,8 +274,9 @@ function Classroom() {
             certId={data.cert?.id}
             defaultName={data.fullName}
             passScore={data.course.pass_score}
+            attemptsUsed={data.attemptsUsed}
             practicePending={
-              data.course.requires_practice && data.practice[0]?.status !== "approved"
+              data.course.requires_practice && data.practice.every((p) => p.status === "draft")
             }
             onPractice={() => setActive("practice")}
             onChange={refresh}
@@ -337,9 +339,11 @@ function QuizPanel(props: {
   certId?: string | undefined;
   defaultName: string;
   passScore: number;
+  attemptsUsed: number;
+  /** El curso pide práctica y aún no la ha enviado. */
   practicePending: boolean;
   onPractice: () => void;
-  onChange: () => void;
+  onChange: () => Promise<void>;
   onCert: (id: string) => void;
 }) {
   const submit = useServerFn(submitQuiz);
@@ -348,6 +352,7 @@ function QuizPanel(props: {
   const [name, setName] = useState(props.defaultName);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ score: number; passed: boolean } | null>(null);
+  const [retrying, setRetrying] = useState(false);
 
   if (props.certId)
     return (
@@ -374,6 +379,11 @@ function QuizPanel(props: {
     );
 
   const passed = result?.passed || props.best?.passed;
+  const bestScore = Math.max(result?.score ?? 0, props.best?.score ?? 0);
+  const left = props.reviewing
+    ? MAX_QUIZ_ATTEMPTS
+    : Math.max(0, MAX_QUIZ_ATTEMPTS - props.attemptsUsed);
+  const leftText = left === 1 ? "Te queda 1 intento" : `Te quedan ${left} intentos`;
 
   if (!passed && !props.quiz.length)
     return (
@@ -393,13 +403,18 @@ function QuizPanel(props: {
     setBusy(true);
     try {
       const r = await submit({ data: { courseId: props.courseId, answers } });
+      await props.onChange();
       setResult(r);
-      toast[r.passed ? "success" : "error"](
+      setAnswers({});
+      setRetrying(false);
+      window.scrollTo({ top: 0 });
+      toast[r.passed || passed ? "success" : "error"](
         r.passed
           ? `¡Aprobaste con ${r.score}%!`
-          : `Obtuviste ${r.score}%. Necesitas ${props.passScore}%.`,
+          : passed
+            ? `Obtuviste ${r.score}%. Conservas tu mejor nota: ${bestScore}%.`
+            : `Obtuviste ${r.score}%. Necesitas ${props.passScore}%.`,
       );
-      props.onChange();
     } catch (e) {
       toast.error((e as Error).message);
     } finally {
@@ -418,26 +433,60 @@ function QuizPanel(props: {
     }
   }
 
-  if (passed && props.reviewing)
+  if (passed && !retrying && props.reviewing)
     return (
       <div className="border border-border bg-card p-10">
-        <p className="eyebrow">Aprobado · {result?.score ?? props.best?.score}%</p>
+        <p className="eyebrow">Aprobado · {bestScore}%</p>
         <h1 className="mt-3 text-4xl">El examen funciona</h1>
         <p className="mt-3 text-muted-foreground">
-          {props.practicePending
-            ? "Aquí la alumna pasa a su práctica final. Cuando la apruebes, escribe su nombre y recibe el certificado. En modo revisión no se emite."
-            : "Aquí la alumna escribe su nombre y recibe el certificado. En modo revisión no se emite."}
+          Aquí la alumna escribe su nombre y recibe el certificado, si ya envió su práctica. Ella
+          tiene {MAX_QUIZ_ATTEMPTS} intentos y cuenta su nota más alta. En modo revisión puedes
+          repetirlo sin límite y no se emite certificado.
         </p>
+        <button onClick={() => setRetrying(true)} className="mt-6 text-sm text-gold underline">
+          Hacer el examen otra vez
+        </button>
       </div>
     );
 
-  if (passed && props.practicePending)
+  if (!passed && !left)
     return (
       <div className="border border-border bg-card p-10">
-        <p className="eyebrow">Examen aprobado · {result?.score ?? props.best?.score}%</p>
-        <h1 className="mt-3 text-4xl">Ahora, tu práctica final</h1>
+        <p className="eyebrow">Tu mejor nota · {bestScore}%</p>
+        <h1 className="mt-3 text-4xl">Usaste tus {MAX_QUIZ_ATTEMPTS} intentos</h1>
         <p className="mt-3 text-muted-foreground">
-          Tu certificado se habilita cuando Lorena apruebe el video de tu práctica.
+          El certificado pide {props.passScore}%. Tu curso sigue abierto: puedes repasar las
+          lecciones y el material cuando quieras. Escríbele a Lorena para que te oriente.
+        </p>
+        <a
+          href="https://wa.me/573237298148"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-6 inline-flex rounded-full bg-gold px-7 py-3.5 text-xs uppercase tracking-[0.12em] text-gold-foreground"
+        >
+          Escribir por WhatsApp
+        </a>
+      </div>
+    );
+
+  const improve = left > 0 && bestScore < 100 && (
+    <p className="mt-6 text-sm text-muted-foreground">
+      {leftText}. Cuenta la nota más alta, así que no pierdes la que tienes. Hazlo antes de emitir
+      el certificado.{" "}
+      <button onClick={() => setRetrying(true)} className="text-gold underline">
+        Mejorar mi nota
+      </button>
+    </p>
+  );
+
+  if (passed && !retrying && props.practicePending)
+    return (
+      <div className="border border-border bg-card p-10">
+        <p className="eyebrow">Examen aprobado · Tu mejor nota: {bestScore}%</p>
+        <h1 className="mt-3 text-4xl">Ahora, envía tu práctica</h1>
+        <p className="mt-3 text-muted-foreground">
+          Es el último paso. Apenas la envíes podrás sacar tu certificado, y Lorena te hará
+          seguimiento con sus correcciones.
         </p>
         <button
           onClick={props.onPractice}
@@ -445,13 +494,14 @@ function QuizPanel(props: {
         >
           Ir a mi práctica
         </button>
+        {improve}
       </div>
     );
 
-  if (passed)
+  if (passed && !retrying)
     return (
       <div className="border border-border bg-card p-10">
-        <p className="eyebrow">Aprobado · {result?.score ?? props.best?.score}%</p>
+        <p className="eyebrow">Aprobado · Tu mejor nota: {bestScore}%</p>
         <h1 className="mt-3 text-4xl">
           Tu <em className="text-gold">certificado</em>
         </h1>
@@ -472,6 +522,7 @@ function QuizPanel(props: {
         >
           Emitir certificado
         </button>
+        {improve}
       </div>
     );
 
@@ -479,6 +530,17 @@ function QuizPanel(props: {
     <div>
       <p className="eyebrow">Examen final · Aprobación {props.passScore}%</p>
       <h1 className="mt-3 text-4xl">Pon a prueba lo aprendido</h1>
+      <p className="mt-3 text-muted-foreground">
+        {props.reviewing
+          ? `La alumna tiene ${MAX_QUIZ_ATTEMPTS} intentos y cuenta su nota más alta. Tú puedes probarlo sin límite.`
+          : `${leftText} de ${MAX_QUIZ_ATTEMPTS}. Cuenta tu nota más alta.`}
+        {(result || props.best) && ` Tu mejor nota hasta ahora: ${bestScore}%.`}
+      </p>
+      {passed && (
+        <button onClick={() => setRetrying(false)} className="mt-3 text-sm text-gold underline">
+          Quedarme con mi nota
+        </button>
+      )}
       <ol className="mt-8 space-y-6">
         {props.quiz.map((q, i) => (
           <li key={q.id} className="border border-border bg-card p-6">

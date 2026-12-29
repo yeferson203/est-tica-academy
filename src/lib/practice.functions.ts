@@ -25,11 +25,11 @@ export const startPractice = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d) => z.object({ courseId: z.string().uuid(), newVideo: z.boolean() }).parse(d))
   .handler(async ({ data, context }) => {
-    const { assertCourseCompleted } = await import("./completion.server");
+    const { assertLessonsDone } = await import("./completion.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const bunny = await import("./bunny.server");
-    const { course } = await assertCourseCompleted(context.supabase, context.userId, data.courseId);
-    if (!course.requires_practice) throw new Error("Este curso no pide práctica");
+    const { course } = await assertLessonsDone(context.supabase, context.userId, data.courseId);
+    if (!course.requires_practice) throw new Error("Este curso no tiene práctica");
 
     const { data: open, error } = await supabaseAdmin
       .from("practice_submissions")
@@ -191,20 +191,12 @@ export const gradePractice = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row } = await supabaseAdmin
       .from("practice_submissions")
-      .select("user_id,course_id")
+      .select("user_id")
       .eq("id", data.id)
       .neq("status", "draft")
       .maybeSingle();
     if (!row) throw new Error("No encontramos esa práctica");
     if (row.user_id === context.userId) throw new Error("No puedes calificar tu propia práctica");
-    const { data: cert } = await supabaseAdmin
-      .from("certificates")
-      .select("id")
-      .eq("user_id", row.user_id)
-      .eq("course_id", row.course_id)
-      .maybeSingle();
-    if (cert)
-      throw new Error("La alumna ya tiene su certificado: el resultado no se puede cambiar");
 
     const approved = isApproved(levels, data.reasons);
     const score = gradePoints(levels);

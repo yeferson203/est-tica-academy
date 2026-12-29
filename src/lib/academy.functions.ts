@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { scorePercent } from "./courses";
+import { MAX_QUIZ_ATTEMPTS, scorePercent } from "./courses";
 import { toEmbedUrl } from "./video";
 
 export const startCheckout = createServerFn({ method: "POST" })
@@ -87,18 +87,30 @@ export const submitQuiz = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    const { data: enrolled } = await context.supabase.rpc("is_enrolled", {
+    const { data: access } = await context.supabase.rpc("course_access", {
       _course_id: data.courseId,
     });
-    if (!enrolled) throw new Error("No estás inscrita en este curso");
+    if (!access) throw new Error("No estás inscrita en este curso");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [{ data: qs }, { data: course }] = await Promise.all([
+    const [{ data: qs }, { data: course }, previous] = await Promise.all([
       supabaseAdmin
         .from("quiz_questions")
         .select("id,correct_index")
         .eq("course_id", data.courseId),
       supabaseAdmin.from("courses").select("pass_score").eq("id", data.courseId).single(),
+      supabaseAdmin
+        .from("quiz_attempts")
+        .select("attempt")
+        .eq("user_id", context.userId)
+        .eq("course_id", data.courseId)
+        .order("attempt", { ascending: false, nullsFirst: false })
+        .limit(1),
     ]);
+    if (previous.error) throw new Error("No pudimos revisar tus intentos. Intenta de nuevo.");
+    const attempt = (previous.data[0]?.attempt ?? 0) + 1;
+    // Quien revisa el curso puede probar el examen las veces que quiera.
+    if (access !== "review" && attempt > MAX_QUIZ_ATTEMPTS)
+      throw new Error(`Ya usaste tus ${MAX_QUIZ_ATTEMPTS} intentos`);
     const total = qs?.length ?? 0;
     const correct = (qs ?? []).filter((q) => data.answers[q.id] === q.correct_index).length;
     if (total === 0) throw new Error("El examen de este curso aún no está disponible");
@@ -106,8 +118,13 @@ export const submitQuiz = createServerFn({ method: "POST" })
     const passed = score >= (course?.pass_score ?? 70);
     const { error } = await supabaseAdmin
       .from("quiz_attempts")
-      .insert({ user_id: context.userId, course_id: data.courseId, score, passed });
-    if (error) throw new Error("No se pudo guardar el resultado. Intenta de nuevo.");
+      .insert({ user_id: context.userId, course_id: data.courseId, attempt, score, passed });
+    if (error)
+      throw new Error(
+        error.code === "23505"
+          ? "Ese intento ya se envió. Recarga la página para ver tu nota."
+          : "No se pudo guardar el resultado. Intenta de nuevo.",
+      );
     return { score, passed, correct, total };
   });
 
@@ -129,15 +146,17 @@ export const issueCertificate = createServerFn({ method: "POST" })
 
     const { assertCourseCompleted } = await import("./completion.server");
     const { course, score } = await assertCourseCompleted(context.supabase, uid, data.courseId);
+
+    // Basta con haberla enviado: la revisión de Lorena es seguimiento y no frena el certificado.
     if (course.requires_practice) {
       const { data: practice } = await supabaseAdmin
         .from("practice_submissions")
         .select("id")
         .eq("user_id", uid)
         .eq("course_id", data.courseId)
-        .eq("status", "approved")
-        .maybeSingle();
-      if (!practice) throw new Error("Tu práctica aún no está aprobada");
+        .neq("status", "draft")
+        .limit(1);
+      if (!practice?.length) throw new Error("Envía primero tu práctica final");
     }
 
     await supabaseAdmin.from("profiles").update({ full_name: data.fullName }).eq("id", uid);

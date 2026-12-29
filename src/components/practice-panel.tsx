@@ -6,7 +6,7 @@ import { CheckCircle2, Circle, Upload } from "lucide-react";
 import * as tus from "tus-js-client";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { PASS_POINTS, PRACTICE_DOCS } from "@/lib/practice";
+import { PRACTICE_DOCS } from "@/lib/practice";
 import { sendPractice, startPractice } from "@/lib/practice.functions";
 
 export type Practice = Database["public"]["Tables"]["practice_submissions"]["Row"];
@@ -45,7 +45,8 @@ export function PracticePanel(props: {
         <h1 className="mt-4 text-4xl">Práctica enviada</h1>
         <p className="mt-3 text-muted-foreground">
           La enviaste el {new Date(latest.submitted_at!).toLocaleDateString("es-CO")}. Lorena la
-          revisará con la rúbrica y aquí mismo verás tu resultado.
+          revisará y aquí mismo verás sus correcciones. No necesitas esperarla para sacar tu
+          certificado.
         </p>
       </div>
     );
@@ -53,29 +54,29 @@ export function PracticePanel(props: {
   if (latest?.status === "approved")
     return (
       <div className="border border-border bg-card p-8 md:p-10">
-        <p className="eyebrow">Práctica aprobada · {formatScore(latest.score)} de 100 puntos</p>
+        <p className="eyebrow">Práctica lograda · {formatScore(latest.score)} de 100 puntos</p>
         <h1 className="mt-3 text-4xl">¡Felicitaciones!</h1>
         <Feedback practice={latest} />
         <button onClick={props.onCertificate} className={`${primary} mt-8`}>
-          Ir a mi certificado
+          Ir a examen y certificado
         </button>
       </div>
     );
 
   return (
     <div>
-      <p className="eyebrow">Evaluación práctica · Aprobación {PASS_POINTS} puntos</p>
+      <p className="eyebrow">Práctica final · Seguimiento de Lorena</p>
       <h1 className="mt-3 text-4xl">Tu práctica final</h1>
       <p className="mt-4 leading-relaxed text-muted-foreground">
         Graba el protocolo completo en una modelo real, mayor de edad y sin contraindicaciones.
-        Lorena revisa que trabajes con seguridad, orden y criterio. En la Biblioteca de material
-        están los requisitos, la rúbrica y la guía de grabación.
+        Lorena te dirá qué hiciste bien y qué puedes mejorar. Debes enviarla para sacar tu
+        certificado, pero no tienes que esperar su revisión.
       </p>
 
       {lastResult && (
         <div className="mt-8 border border-gold/50 bg-card p-6">
-          <p className="eyebrow">Resultado anterior · {formatScore(lastResult.score)} de 100</p>
-          <h2 className="mt-2 text-2xl">Esta vez toca repetir la práctica</h2>
+          <p className="eyebrow">Correcciones de Lorena · {formatScore(lastResult.score)} de 100</p>
+          <h2 className="mt-2 text-2xl">Corrige estos puntos y, si quieres, envía otro video</h2>
           <Feedback practice={lastResult} />
         </div>
       )}
@@ -92,7 +93,7 @@ export function PracticePanel(props: {
           <p className="mt-5 text-sm text-muted-foreground">
             {props.reviewing
               ? "Aquí la alumna sube su video y sus documentos. En modo revisión no se puede enviar."
-              : "La entrega se abre cuando completes las lecciones y apruebes el examen."}
+              : "La entrega se abre cuando completes todas las lecciones."}
           </p>
         </div>
       ) : (
@@ -116,7 +117,7 @@ function Feedback({ practice }: { practice: Practice }) {
     <div className="mt-4 space-y-4 text-sm leading-relaxed">
       {practice.reasons.length > 0 && (
         <div>
-          <p className="font-medium">Por qué se repite</p>
+          <p className="font-medium">Para cuidar a tu clienta, corrige primero</p>
           <ul className="mt-1 list-disc pl-5 text-muted-foreground">
             {practice.reasons.map((r) => (
               <li key={r}>{r}</li>
@@ -352,7 +353,7 @@ function PracticeForm(props: {
         />
         <span>
           Mi modelo es mayor de edad y firmó la autorización. Sabe que la academia recibirá este
-          video y estos documentos solo para evaluar mi práctica.
+          video y estos documentos solo para revisar mi práctica.
         </span>
       </label>
 

@@ -421,6 +421,7 @@ export type Database = {
       };
       quiz_attempts: {
         Row: {
+          attempt: number | null;
           course_id: string;
           created_at: string;
           id: string;
@@ -429,6 +430,7 @@ export type Database = {
           user_id: string;
         };
         Insert: {
+          attempt?: number | null;
           course_id: string;
           created_at?: string;
           id?: string;
@@ -437,6 +439,7 @@ export type Database = {
           user_id: string;
         };
         Update: {
+          attempt?: number | null;
           course_id?: string;
           created_at?: string;
           id?: string;

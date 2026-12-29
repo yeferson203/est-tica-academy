@@ -25,8 +25,8 @@ export const Route = createFileRoute("/_authenticated/admin/practicas")({
 
 const STATUS: Record<string, string> = {
   sent: "Por revisar",
-  approved: "Aprobada",
-  repeat: "Repetir",
+  approved: "Lograda",
+  repeat: "Con correcciones",
 };
 type Item = Awaited<ReturnType<typeof practiceQueue>>["pending"][number];
 
@@ -135,8 +135,8 @@ function GradeForm(props: {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const outcome = approved
-      ? "APROBADA: la alumna podrá sacar su certificado"
-      : "REPETIR: la alumna deberá enviar otro video";
+      ? "LOGRADA: la alumna verá tus comentarios"
+      : "CON CORRECCIONES: la alumna podrá enviar otro video";
     if (!confirm(`${props.item.student}: ${points} puntos.\n${outcome}.\n\n¿Guardar?`)) return;
     setBusy(true);
     try {
@@ -227,8 +227,8 @@ function GradeForm(props: {
         ))}
 
         <fieldset className="border border-border bg-card p-5">
-          <legend className="sr-only">Motivos para repetir</legend>
-          <h3 className="text-xl">Se repite, sin importar el puntaje, si…</h3>
+          <legend className="sr-only">Correcciones de seguridad</legend>
+          <h3 className="text-xl">Correcciones de seguridad</h3>
           <div className="mt-4 space-y-3">
             {REPEAT_REASONS.map((r) => (
               <label key={r} className="flex cursor-pointer items-start gap-3 text-sm">
@@ -259,10 +259,10 @@ function GradeForm(props: {
           <p className="mt-1 text-sm text-muted-foreground">
             {complete
               ? approved
-                ? "Aprobada. La alumna podrá sacar su certificado."
+                ? "Práctica lograda. No afecta su certificado."
                 : reasons.length
-                  ? "Debe repetir por el motivo marcado."
-                  : `Debe repetir: se aprueba con ${PASS_POINTS}.`
+                  ? "Con correcciones de seguridad. Podrá enviar otro video."
+                  : `Con correcciones: se da por lograda desde ${PASS_POINTS} puntos.`
               : missing === 1
                 ? "Falta calificar 1 criterio."
                 : `Faltan ${missing} criterios por calificar.`}

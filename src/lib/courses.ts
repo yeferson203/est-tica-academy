@@ -25,3 +25,6 @@ export function scorePercent(correct: number, total: number) {
   if (total <= 0) return 0;
   return Math.round((correct / total) * 100);
 }
+
+/** Intentos del examen por alumna. Cuenta la nota más alta. */
+export const MAX_QUIZ_ATTEMPTS = 3;
