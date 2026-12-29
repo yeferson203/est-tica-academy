@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Award, PlayCircle, ShieldCheck } from "lucide-react";
-import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
+import { isSupabaseConfigured } from "@/integrations/supabase/client";
 import { courseImage, formatCOP } from "@/lib/courses";
+import { publishedCoursesQuery } from "@/lib/course-queries";
+import { canonical } from "@/lib/seo";
 import hero from "@/assets/lorena-procedimiento.webp";
 
 const BENEFITS = [
@@ -12,13 +14,21 @@ const BENEFITS = [
 ] as const;
 
 export const Route = createFileRoute("/")({
+  // Los cursos salen ya escritos en la página, sin esperar al navegador. Si fallan, se piden después.
+  loader: async ({ context }) => {
+    if (!isSupabaseConfigured()) return null;
+    return context.queryClient.fetchQuery(publishedCoursesQuery).catch((error) => {
+      console.error("Could not preload courses:", error);
+      return null;
+    });
+  },
   head: () => ({
     meta: [
       { title: "Academia Lorena Bahos · Cursos online de estética facial" },
       {
         name: "description",
         content:
-          "Aprende cuidado facial, limpieza profunda y masaje con cursos en video y certificado a tu nombre.",
+          "Aprende limpieza y cuidado facial profesional con la Mg. Lorena Bahos: cursos en video, material descargable y certificado a tu nombre.",
       },
       { property: "og:title", content: "Academia Lorena Bahos · Cursos de estética" },
       {
@@ -32,28 +42,18 @@ export const Route = createFileRoute("/")({
         content: "Cursos en video de cuidado facial con certificado al finalizar.",
       },
     ],
+    links: [canonical("/")],
   }),
   component: Index,
 });
 
 function Index() {
+  const preloaded = Route.useLoaderData();
   const {
     data: courses = [],
     isError,
     isLoading,
-  } = useQuery({
-    queryKey: ["courses"],
-    enabled: isSupabaseConfigured(),
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("courses")
-        .select("*")
-        .eq("published", true)
-        .order("created_at");
-      if (error) throw error;
-      return data;
-    },
-  });
+  } = useQuery({ ...publishedCoursesQuery, ...(preloaded ? { initialData: preloaded } : {}) });
 
   return (
     <>
@@ -151,6 +151,11 @@ function Index() {
               className="mt-10 rounded-xl border border-border bg-card p-6 text-muted-foreground"
             >
               No pudimos cargar los cursos. Recarga la página en unos segundos.
+            </p>
+          ) : courses.length === 0 ? (
+            <p className="mt-10 rounded-xl border border-border bg-card p-6 text-center text-muted-foreground">
+              Estamos preparando la próxima apertura. Muy pronto encontrarás aquí el curso
+              disponible.
             </p>
           ) : (
             <div className="flex flex-wrap justify-center gap-6 lg:gap-8">

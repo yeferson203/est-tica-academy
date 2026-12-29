@@ -8,6 +8,8 @@ import { Check, Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { courseImage, formatCOP } from "@/lib/courses";
+import { courseQuery } from "@/lib/course-queries";
+import { courseHead, NOINDEX } from "@/lib/seo";
 import { confirmPayment, startCheckout } from "@/lib/academy.functions";
 
 // Mercado Pago sends literal "null" values (e.g. `payment_id=null&status=null`) when the buyer
@@ -25,17 +27,36 @@ export const Route = createFileRoute("/cursos/$slug")({
     collection_id: mpParam,
     status: mpParam,
   }),
-  head: () => ({
-    meta: [
-      { title: "Curso de estética · Academia Lorena Bahos" },
-      { name: "description", content: "Detalle del curso, lecciones incluidas y certificado." },
-      { property: "og:title", content: "Curso de estética · Academia Lorena Bahos" },
-      {
-        property: "og:description",
-        content: "Lecciones en video, examen final y certificado a tu nombre.",
-      },
-    ],
-  }),
+  loader: async ({ context, params }) => {
+    try {
+      const course = await context.queryClient.fetchQuery(courseQuery(params.slug));
+      if (!course) return { course: null, outline: [], found: false };
+      const outline = await supabase.rpc("course_outline", { _course_id: course.id });
+      return { course, outline: outline.data ?? [], found: true };
+    } catch (error) {
+      // El navegador lo vuelve a intentar.
+      console.error("Could not preload the course:", error);
+      return { course: null, outline: [], found: true };
+    }
+  },
+  head: ({ loaderData }) =>
+    loaderData?.course
+      ? courseHead(loaderData.course)
+      : {
+          meta: [
+            ...(loaderData?.found === false ? [NOINDEX] : []),
+            { title: "Curso de estética · Academia Lorena Bahos" },
+            {
+              name: "description",
+              content: "Detalle del curso, lecciones incluidas y certificado.",
+            },
+            { property: "og:title", content: "Curso de estética · Academia Lorena Bahos" },
+            {
+              property: "og:description",
+              content: "Lecciones en video, examen final y certificado a tu nombre.",
+            },
+          ],
+        },
   component: CoursePage,
 });
 
@@ -65,16 +86,16 @@ function CoursePage() {
     };
   }, []);
 
+  const preloaded = Route.useLoaderData();
+  // El servidor no conoce la sesión: si no encontró el curso, puede ser un borrador que sí puedes ver.
   const { data: course, isLoading } = useQuery({
-    queryKey: ["course", slug],
-    queryFn: async () => {
-      const { data } = await supabase.from("courses").select("*").eq("slug", slug).maybeSingle();
-      return data;
-    },
+    ...courseQuery(slug),
+    ...(preloaded.course ? { initialData: preloaded.course } : {}),
   });
   const { data: outline = [] } = useQuery({
     queryKey: ["outline", course?.id],
     enabled: !!course,
+    ...(preloaded.outline.length ? { initialData: preloaded.outline } : {}),
     queryFn: async () =>
       (await supabase.rpc("course_outline", { _course_id: course!.id })).data ?? [],
   });

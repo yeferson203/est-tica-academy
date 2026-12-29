@@ -1,3 +1,4 @@
+import { canonical } from "@/lib/seo";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 const privacyEmail = "deicylorenabahos@gmail.com";
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/privacidad")({
           "Información sobre el tratamiento de datos personales de la Academia Lorena Bahos.",
       },
     ],
+    links: [canonical("/privacidad")],
   }),
   component: PrivacyPolicy,
 });

@@ -1,3 +1,4 @@
+import { canonical } from "@/lib/seo";
 import { createFileRoute } from "@tanstack/react-router";
 import { COOKIE_NOTICE_EVENT } from "@/components/site-chrome";
 
@@ -11,6 +12,7 @@ export const Route = createFileRoute("/cookies")({
           "Conoce el almacenamiento esencial usado para iniciar sesión y operar la academia.",
       },
     ],
+    links: [canonical("/cookies")],
   }),
   component: CookiePolicy,
 });
