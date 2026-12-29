@@ -3,7 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Award, CheckCircle2, Circle } from "lucide-react";
+import { Award, CheckCircle2, Circle, FolderOpen } from "lucide-react";
+import { CourseLibrary, FileList } from "@/components/course-files";
 import { supabase } from "@/integrations/supabase/client";
 import { issueCertificate, lessonVideo, submitQuiz } from "@/lib/academy.functions";
 
@@ -23,7 +24,7 @@ function Classroom() {
   const { slug } = Route.useParams();
   const qc = useQueryClient();
   const navigate = useNavigate();
-  const [active, setActive] = useState<string | "quiz" | null>(null);
+  const [active, setActive] = useState<string | "quiz" | "library" | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["classroom", slug],
@@ -43,6 +44,7 @@ function Classroom() {
         { data: attempts },
         { data: cert },
         { data: profile },
+        files,
       ] = await Promise.all([
         supabase.rpc("course_access", { _course_id: course.id }),
         supabase.from("lessons").select("*").eq("course_id", course.id).order("position"),
@@ -66,9 +68,17 @@ function Classroom() {
           .eq("user_id", u.user!.id)
           .maybeSingle(),
         supabase.from("profiles").select("full_name").eq("id", u.user!.id).maybeSingle(),
+        supabase
+          .from("course_files")
+          .select("id, section, title, path, size_bytes, lesson_files(lesson_id)")
+          .eq("course_id", course.id)
+          .order("position"),
       ]);
+      // Sin documentos el curso se puede seguir igual.
+      if (files.error) console.error("Could not load course files:", files.error);
       return {
         course,
+        files: files.data ?? [],
         access,
         lessons: lessons ?? [],
         done: new Set((prog ?? []).map((p) => p.lesson_id)),
@@ -111,6 +121,7 @@ function Classroom() {
   }
   const allDone = data.lessons.every((l) => data.done.has(l.id));
   const lesson = data.lessons.find((l) => l.id === active);
+  const lessonFiles = data.files.filter((f) => f.lesson_files.some((x) => x.lesson_id === active));
   const refresh = () => qc.invalidateQueries({ queryKey: ["classroom", slug] });
 
   async function markDone(id: string) {
@@ -170,6 +181,16 @@ function Classroom() {
               </li>
             );
           })}
+          {data.files.length > 0 && (
+            <li>
+              <button
+                onClick={() => setActive("library")}
+                className={`flex w-full items-center gap-3 rounded-lg px-2 py-2.5 text-left text-sm ${active === "library" ? "bg-accent" : "hover:bg-muted"}`}
+              >
+                <FolderOpen className="h-4 w-4 text-gold" /> Biblioteca de material
+              </button>
+            </li>
+          )}
           <li>
             <button
               onClick={() => setActive("quiz")}
@@ -189,6 +210,12 @@ function Classroom() {
             <div className="mt-4 whitespace-pre-line leading-relaxed text-muted-foreground">
               {lesson.content}
             </div>
+            {lessonFiles.length > 0 && (
+              <div className="mt-8">
+                <h2 className="mb-4 text-2xl">Material de esta lección</h2>
+                <FileList key={lesson.id} files={lessonFiles} />
+              </div>
+            )}
             <div className="mt-8">
               {data.done.has(lesson.id) ? (
                 <p className="flex items-center gap-2 text-sm text-gold">
@@ -204,6 +231,8 @@ function Classroom() {
               )}
             </div>
           </article>
+        ) : active === "library" ? (
+          <CourseLibrary files={data.files} />
         ) : (
           <QuizPanel
             courseId={data.course.id}

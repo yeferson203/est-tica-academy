@@ -78,6 +78,50 @@ export type Database = {
           },
         ];
       };
+      course_files: {
+        Row: {
+          code: string;
+          course_id: string;
+          created_at: string;
+          id: string;
+          path: string;
+          position: number;
+          section: string;
+          size_bytes: number;
+          title: string;
+        };
+        Insert: {
+          code: string;
+          course_id: string;
+          created_at?: string;
+          id?: string;
+          path: string;
+          position?: number;
+          section: string;
+          size_bytes?: number;
+          title: string;
+        };
+        Update: {
+          code?: string;
+          course_id?: string;
+          created_at?: string;
+          id?: string;
+          path?: string;
+          position?: number;
+          section?: string;
+          size_bytes?: number;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "course_files_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       courses: {
         Row: {
           created_at: string;
@@ -154,6 +198,36 @@ export type Database = {
             columns: ["course_id"];
             isOneToOne: false;
             referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      lesson_files: {
+        Row: {
+          file_id: string;
+          lesson_id: string;
+        };
+        Insert: {
+          file_id: string;
+          lesson_id: string;
+        };
+        Update: {
+          file_id?: string;
+          lesson_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "lesson_files_file_id_fkey";
+            columns: ["file_id"];
+            isOneToOne: false;
+            referencedRelation: "course_files";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "lesson_files_lesson_id_fkey";
+            columns: ["lesson_id"];
+            isOneToOne: false;
+            referencedRelation: "lessons";
             referencedColumns: ["id"];
           },
         ];

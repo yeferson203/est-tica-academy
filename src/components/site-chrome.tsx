@@ -228,7 +228,7 @@ export function CookieNotice() {
   return (
     <aside
       aria-label="Aviso de almacenamiento y cookies"
-      className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-3xl border border-gold/30 bg-card p-5 text-card-foreground shadow-[var(--shadow-soft)] md:flex md:items-center md:gap-6"
+      className="no-print fixed inset-x-4 bottom-4 z-50 mx-auto max-w-3xl border border-gold/30 bg-card p-5 text-card-foreground shadow-[var(--shadow-soft)] md:flex md:items-center md:gap-6"
     >
       <div className="flex-1">
         <p className="font-medium">Almacenamiento esencial</p>

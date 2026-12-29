@@ -132,7 +132,16 @@
     background: white;
   }
   @page {
-    size: landscape;
+    size: A4 landscape;
     margin: 0;
+  }
+  .certificate-sheet {
+    width: 297mm;
+    max-width: none;
+    height: 209.9mm;
+    aspect-ratio: auto;
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 }
