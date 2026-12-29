@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
+import { googleLoginUrl, readGoogleReturn } from "@/lib/google-login";
 import { PRIVACY_POLICY_VERSION } from "@/lib/privacy";
 
 const CONSENT_PENDING_KEY = "academy-privacy-consent-pending";
@@ -33,6 +34,7 @@ function AuthPage() {
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [consentSaveFailed, setConsentSaveFailed] = useState(false);
   const consentHandled = useRef(false);
+  const returnHandled = useRef(false);
   const supabaseConfigured = isSupabaseConfigured();
 
   const navigateAfterLogin = useCallback(() => {
@@ -89,29 +91,48 @@ function AuthPage() {
     navigateAfterLogin();
   }, [user, navigateAfterLogin, recordPrivacyConsent]);
 
+  const loginFailed = useCallback((error: unknown) => {
+    try {
+      sessionStorage.removeItem(CONSENT_PENDING_KEY);
+    } catch (storageError) {
+      console.error("Could not clear pending privacy consent:", storageError);
+    }
+    console.error("Google sign-in failed:", error);
+    toast.error("No se pudo iniciar sesión con Google. Intenta de nuevo.");
+    setBusy(false);
+  }, []);
+
+  // Google vuelve a esta misma página con la cuenta elegida.
+  useEffect(() => {
+    if (returnHandled.current || !supabaseConfigured) return;
+    returnHandled.current = true;
+    const result = readGoogleReturn(window.location.hash);
+    if (result.kind === "none") return;
+    window.history.replaceState(window.history.state, "", window.location.pathname);
+    if (result.kind === "cancelled") {
+      sessionStorage.removeItem(CONSENT_PENDING_KEY);
+      return;
+    }
+    if (result.kind === "invalid") {
+      loginFailed("Unexpected response");
+      return;
+    }
+    setBusy(true);
+    supabase.auth
+      .signInWithIdToken({ provider: "google", token: result.token, nonce: result.nonce })
+      .then(({ error }) => {
+        if (error) loginFailed(error);
+      }, loginFailed);
+  }, [supabaseConfigured, loginFailed]);
+
   async function google() {
     if (!privacyAccepted) return;
     setBusy(true);
     try {
       sessionStorage.setItem(CONSENT_PENDING_KEY, PRIVACY_POLICY_VERSION);
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: `${window.location.origin}/auth`,
-          // Always show Google's account chooser so users can pick which account to use
-          queryParams: { prompt: "select_account" },
-        },
-      });
-      if (error) throw error;
+      window.location.assign(await googleLoginUrl(window.location.origin));
     } catch (error) {
-      try {
-        sessionStorage.removeItem(CONSENT_PENDING_KEY);
-      } catch (storageError) {
-        console.error("Could not clear pending privacy consent:", storageError);
-      }
-      console.error("Google sign-in failed:", error);
-      toast.error("No se pudo iniciar sesión con Google");
-      setBusy(false);
+      loginFailed(error);
     }
   }
 
