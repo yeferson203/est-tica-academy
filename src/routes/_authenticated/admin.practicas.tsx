@@ -6,12 +6,9 @@ import { toast } from "sonner";
 import { FileText } from "lucide-react";
 import {
   CRITERIA,
-  gradePoints,
   isApproved,
   isComplete,
   LEVEL_LABELS,
-  LEVELS,
-  PASS_POINTS,
   REPEAT_REASONS,
   RUBRIC,
   type Level,
@@ -69,10 +66,7 @@ function List(props: { title: string; items: Item[]; onOpen: (i: Item) => void }
               <span className="text-xs text-muted-foreground">
                 {i.submittedAt && new Date(i.submittedAt).toLocaleDateString("es-CO")}
               </span>
-              <span className="text-sm text-gold">
-                {STATUS[i.status]}
-                {i.score !== null && ` · ${i.score.toLocaleString("es-CO")}`}
-              </span>
+              <span className="text-sm text-gold">{STATUS[i.status]}</span>
             </button>
           </li>
         ))}
@@ -86,7 +80,7 @@ function Review({ item, onClose }: { item: Item; onClose: () => void }) {
   const { data, error } = useQuery({
     queryKey: ["practice", item.id],
     queryFn: () => load({ data: { id: item.id } }),
-    // No se recarga mientras Lorena califica: cortaría el video.
+    // No se recarga mientras Lorena revisa: cortaría el video.
     staleTime: Infinity,
     gcTime: 0,
     refetchOnWindowFocus: false,
@@ -130,14 +124,13 @@ function GradeForm(props: {
   const missing = CRITERIA.filter((c) => !levels[c.id]).length;
   const complete = isComplete(levels);
   const approved = isApproved(levels, reasons);
-  const points = gradePoints(levels).toLocaleString("es-CO");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const outcome = approved
       ? "LOGRADA: la alumna verá tus comentarios"
       : "CON CORRECCIONES: la alumna podrá enviar otro video";
-    if (!confirm(`${props.item.student}: ${points} puntos.\n${outcome}.\n\n¿Guardar?`)) return;
+    if (!confirm(`${props.item.student}\n${outcome}.\n\n¿Guardar?`)) return;
     setBusy(true);
     try {
       await save({
@@ -196,16 +189,12 @@ function GradeForm(props: {
       <div className="space-y-6">
         {RUBRIC.map((r) => (
           <section key={r.phase} className="border border-border bg-card p-5">
-            <h3 className="text-xl">
-              {r.phase} · {r.criteria.reduce((s, c) => s + c.points, 0)} puntos
-            </h3>
+            <h3 className="text-xl">{r.phase}</h3>
             {r.criteria.map((c) => (
               <fieldset key={c.id} className="mt-5">
-                <legend className="text-sm">
-                  {c.label} <span className="text-muted-foreground">({c.points})</span>
-                </legend>
+                <legend className="text-sm">{c.label}</legend>
                 <div className="mt-2 grid grid-cols-3 gap-1.5">
-                  {(Object.keys(LEVELS) as Level[]).map((level) => (
+                  {(Object.keys(LEVEL_LABELS) as Level[]).map((level) => (
                     <label
                       key={level}
                       className={`cursor-pointer rounded-lg border px-1 py-2 text-center text-xs focus-within:ring-2 focus-within:ring-ring ${levels[c.id] === level ? "border-gold bg-accent font-medium" : "border-border"}`}
@@ -255,17 +244,23 @@ function GradeForm(props: {
         />
 
         <div className="border border-gold/50 bg-card p-5">
-          <p className="font-serif text-4xl">{points} / 100</p>
+          <p className="font-serif text-2xl">
+            {complete
+              ? approved
+                ? "Práctica lograda"
+                : "Con correcciones"
+              : "Revisión sin terminar"}
+          </p>
           <p className="mt-1 text-sm text-muted-foreground">
             {complete
               ? approved
-                ? "Práctica lograda. No afecta su certificado."
+                ? "No lleva nota ni afecta su certificado."
                 : reasons.length
-                  ? "Con correcciones de seguridad. Podrá enviar otro video."
-                  : `Con correcciones: se da por lograda desde ${PASS_POINTS} puntos.`
+                  ? "Tiene correcciones de seguridad. Podrá enviar otro video."
+                  : "Tiene pasos por practicar. Podrá enviar otro video."
               : missing === 1
-                ? "Falta calificar 1 criterio."
-                : `Faltan ${missing} criterios por calificar.`}
+                ? "Falta revisar 1 criterio."
+                : `Faltan ${missing} criterios por revisar.`}
           </p>
           <button
             disabled={!complete || busy}

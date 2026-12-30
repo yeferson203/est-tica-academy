@@ -3,21 +3,14 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
-import {
-  CRITERIA,
-  gradePoints,
-  isApproved,
-  PRACTICE_DOCS,
-  REPEAT_REASONS,
-  type Levels,
-} from "./practice";
+import { CRITERIA, isApproved, PRACTICE_DOCS, REPEAT_REASONS, type Levels } from "./practice";
 
 const BUCKET = "entregas";
 const byId = z.object({ id: z.string().uuid() });
 
 async function assertGrader(db: SupabaseClient<Database>, userId: string) {
   const { data, error } = await db.rpc("has_role", { _user_id: userId, _role: "admin" });
-  if (error || !data) throw new Error("No tienes permiso para calificar");
+  if (error || !data) throw new Error("No tienes permiso para revisar prácticas");
 }
 
 /** Abre (o retoma) el borrador de la alumna y le da permiso para subir su video. */
@@ -111,7 +104,7 @@ export const sendPractice = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Entregas para calificar: primero las pendientes, de la más antigua a la más nueva. */
+/** Entregas para revisar: primero las pendientes, de la más antigua a la más nueva. */
 export const practiceQueue = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -119,7 +112,7 @@ export const practiceQueue = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows, error } = await supabaseAdmin
       .from("practice_submissions")
-      .select("id,user_id,status,score,submitted_at,courses(title)")
+      .select("id,user_id,status,submitted_at,courses(title)")
       .neq("status", "draft")
       .order("submitted_at");
     if (error) throw new Error("No pudimos cargar las prácticas");
@@ -130,7 +123,6 @@ export const practiceQueue = createServerFn({ method: "POST" })
     const list = rows.map((r) => ({
       id: r.id,
       status: r.status,
-      score: r.score,
       submittedAt: r.submitted_at,
       course: r.courses?.title ?? "",
       student: people?.find((p) => p.id === r.user_id)?.full_name || "Alumna sin nombre",
@@ -187,7 +179,7 @@ export const gradePractice = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertGrader(context.supabase, context.userId);
     const levels = data.levels as Levels;
-    if (CRITERIA.some((c) => !levels[c.id])) throw new Error("Falta calificar algún criterio");
+    if (CRITERIA.some((c) => !levels[c.id])) throw new Error("Falta revisar algún criterio");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row } = await supabaseAdmin
       .from("practice_submissions")
@@ -196,17 +188,16 @@ export const gradePractice = createServerFn({ method: "POST" })
       .neq("status", "draft")
       .maybeSingle();
     if (!row) throw new Error("No encontramos esa práctica");
-    if (row.user_id === context.userId) throw new Error("No puedes calificar tu propia práctica");
+    if (row.user_id === context.userId) throw new Error("No puedes revisar tu propia práctica");
 
     const approved = isApproved(levels, data.reasons);
-    const score = gradePoints(levels);
     const { error } = await supabaseAdmin
       .from("practice_submissions")
       .update({
         status: approved ? "approved" : "repeat",
         levels,
         reasons: data.reasons,
-        score,
+        score: null,
         did_well: data.didWell || null,
         to_improve: data.toImprove || null,
         reviewed_by: context.userId,
@@ -216,8 +207,8 @@ export const gradePractice = createServerFn({ method: "POST" })
     if (error)
       throw new Error(
         error.code === "23505"
-          ? "La alumna ya empezó otra entrega: califica la nueva"
+          ? "La alumna ya empezó otra entrega: revisa la nueva"
           : "No se pudo guardar el resultado. Intenta de nuevo.",
       );
-    return { approved, score };
+    return { approved };
   });

@@ -54,7 +54,7 @@ export function PracticePanel(props: {
   if (latest?.status === "approved")
     return (
       <div className="border border-border bg-card p-8 md:p-10">
-        <p className="eyebrow">Práctica lograda · {formatScore(latest.score)} de 100 puntos</p>
+        <p className="eyebrow">Práctica lograda</p>
         <h1 className="mt-3 text-4xl">¡Felicitaciones!</h1>
         <Feedback practice={latest} />
         <button onClick={props.onCertificate} className={`${primary} mt-8`}>
@@ -68,14 +68,14 @@ export function PracticePanel(props: {
       <p className="eyebrow">Práctica final · Seguimiento de Lorena</p>
       <h1 className="mt-3 text-4xl">Tu práctica final</h1>
       <p className="mt-4 leading-relaxed text-muted-foreground">
-        Graba el protocolo completo en una modelo real, mayor de edad y sin contraindicaciones.
-        Lorena te dirá qué hiciste bien y qué puedes mejorar. Debes enviarla para sacar tu
-        certificado, pero no tienes que esperar su revisión.
+        Graba el protocolo completo en una modelo real, mayor de edad y sin contraindicaciones. No
+        lleva nota: es la forma de confirmar lo que aprendiste y hacer correcciones si es necesario.
+        Debes enviarla para sacar tu certificado, pero no tienes que esperar la revisión.
       </p>
 
       {lastResult && (
         <div className="mt-8 border border-gold/50 bg-card p-6">
-          <p className="eyebrow">Correcciones de Lorena · {formatScore(lastResult.score)} de 100</p>
+          <p className="eyebrow">Correcciones de Lorena</p>
           <h2 className="mt-2 text-2xl">Corrige estos puntos y, si quieres, envía otro video</h2>
           <Feedback practice={lastResult} />
         </div>
@@ -106,10 +106,6 @@ export function PracticePanel(props: {
       )}
     </div>
   );
-}
-
-function formatScore(score: number | null) {
-  return (score ?? 0).toLocaleString("es-CO");
 }
 
 function Feedback({ practice }: { practice: Practice }) {
