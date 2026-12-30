@@ -9,7 +9,7 @@ where c.id = f.course_id and c.slug = 'limpieza-facial-metodo-piel';
 insert into public.course_files (course_id, position, section, code, title, path, size_bytes)
 select c.id, v.position, v.section, v.code, v.title, v.path, v.size_bytes
 from public.courses c, (values
-  (1, '1. Fundamentos de la limpieza facial', 'R01', 'Guía de inicio', 'limpieza-facial-metodo-piel/R01.pdf', 1193390),
+  (1, '1. Fundamentos de la limpieza facial', 'R01', 'Guía de inicio', 'limpieza-facial-metodo-piel/R01-2026-12-30.pdf', 1193390),
   (2, '1. Fundamentos de la limpieza facial', 'R02', 'Lista de materiales', 'limpieza-facial-metodo-piel/R02.pdf', 609622),
   (3, '1. Fundamentos de la limpieza facial', 'R03', 'Tabla: higiene diaria y procedimiento profesional', 'limpieza-facial-metodo-piel/R03.pdf', 409917),
   (4, '1. Fundamentos de la limpieza facial', 'R04', 'Cuaderno de reflexión', 'limpieza-facial-metodo-piel/R04.pdf', 539540),
@@ -49,16 +49,16 @@ from public.courses c, (values
   (38, '9. Mascarillas, masaje cosmético y finalización', 'R23', 'Selección y tiempos de mascarillas', 'limpieza-facial-metodo-piel/R23.pdf', 591974),
   (39, '9. Mascarillas, masaje cosmético y finalización', 'R24', 'Pases descongestivos y drenaje facial', 'limpieza-facial-metodo-piel/R24.pdf', 615176),
   (40, '9. Mascarillas, masaje cosmético y finalización', 'R25', 'Combinación de sérums y cremas', 'limpieza-facial-metodo-piel/R25.pdf', 481612),
-  (41, '10. Protocolo integral de limpieza facial', 'R26', 'Hoja de evaluación práctica', 'limpieza-facial-metodo-piel/R26.pdf', 551494),
+  (41, '10. Protocolo integral de limpieza facial', 'R26', 'Hoja de evaluación práctica', 'limpieza-facial-metodo-piel/R26-2026-12-30.pdf', 551494),
   (42, '10. Protocolo integral de limpieza facial', 'R27', 'Protocolo maestro ilustrado', 'limpieza-facial-metodo-piel/R27.pdf', 1896819),
-  (43, '10. Protocolo integral de limpieza facial', 'R28', 'Requisitos del video de evaluación final', 'limpieza-facial-metodo-piel/R28.pdf', 433135),
+  (43, '10. Protocolo integral de limpieza facial', 'R28', 'Requisitos del video de evaluación final', 'limpieza-facial-metodo-piel/R28-2026-12-30.pdf', 433135),
   (44, '11. Atención al cliente y experiencia profesional', 'R29', 'Guion de consulta inicial y comunicación empática', 'limpieza-facial-metodo-piel/R29.pdf', 274979),
   (45, '11. Atención al cliente y experiencia profesional', 'R30', 'Expectativas realistas y preguntas difíciles', 'limpieza-facial-metodo-piel/R30.pdf', 416346),
   (46, '11. Atención al cliente y experiencia profesional', 'R31', 'Protocolo de inconformidades y reacciones', 'limpieza-facial-metodo-piel/R31.pdf', 384569),
   (47, '12. Emprendimiento, evaluación y certificación', 'R32', 'Calculadora de costos e insumos (Excel)', 'limpieza-facial-metodo-piel/R32.xlsx', 18870),
   (48, '12. Emprendimiento, evaluación y certificación', 'R33', 'Matriz de precios y tarifas', 'limpieza-facial-metodo-piel/R33.pdf', 360097),
   (49, '12. Emprendimiento, evaluación y certificación', 'R34', 'Plan de marketing educativo de 30 días', 'limpieza-facial-metodo-piel/R34.pdf', 413684),
-  (50, '12. Emprendimiento, evaluación y certificación', 'R35', 'Rúbrica de evaluación práctica', 'limpieza-facial-metodo-piel/R35.pdf', 487069),
+  (50, '12. Emprendimiento, evaluación y certificación', 'R35', 'Rúbrica de evaluación práctica', 'limpieza-facial-metodo-piel/R35-2026-12-30.pdf', 487069),
   (51, '12. Emprendimiento, evaluación y certificación', 'R36', 'Guía de grabación del video final', 'limpieza-facial-metodo-piel/R36.pdf', 424184),
   (52, 'Fichas de valoración', 'V01-V15', 'Las 15 fichas juntas', 'limpieza-facial-metodo-piel/V01-V15.pdf', 7036653),
   (53, 'Fichas de valoración', 'V01', 'Valoración inicial', 'limpieza-facial-metodo-piel/V01.pdf', 813320),
