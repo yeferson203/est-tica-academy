@@ -227,7 +227,7 @@ function Classroom() {
       <section>
         {lesson ? (
           <article>
-            <LessonVideos key={lesson.id} lesson={lesson} reviewing={reviewing} />
+            <LessonVideos key={lesson.id} courseSlug={slug} lesson={lesson} reviewing={reviewing} />
             <h1 className="mt-8 text-4xl">{lesson.title}</h1>
             <div className="mt-4 whitespace-pre-line leading-relaxed text-muted-foreground">
               {lesson.content}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { playerEvent, toEmbedUrl, withAutoplay } from "./video";
+import { isDemoTime, playerEvent, toEmbedUrl, withAutoplay } from "./video";
 
 describe("toEmbedUrl", () => {
   it.each([
@@ -39,7 +39,8 @@ describe("reproductor de Bunny", () => {
   const bunny = "https://player.mediadelivery.net";
   const ended = JSON.stringify({ context: "player.js", event: "ended" });
 
-  it("reconoce cuando termina el video", () => expect(playerEvent(bunny, ended)).toBe("ended"));
+  it("reconoce cuando termina el video", () =>
+    expect(playerEvent(bunny, ended)).toEqual({ event: "ended" }));
 
   it.each([
     ["https://evil.example", ended],
@@ -48,6 +49,16 @@ describe("reproductor de Bunny", () => {
     [bunny, { event: "ended" }],
     [bunny, JSON.stringify({ context: "otro", event: "ended" })],
   ])("ignora mensajes ajenos (%s)", (origin, data) => expect(playerEvent(origin, data)).toBeNull());
+
+  it("invita a la demostración donde el video la anuncia, y si no, al terminar", () => {
+    const at = (seconds: number) => ({ event: "timeupdate", seconds, duration: 77.4 });
+    const slug = "limpieza-facial-metodo-piel";
+    expect(isDemoTime(slug, at(71.8))).toBe(false);
+    expect(isDemoTime(slug, at(72.1))).toBe(true);
+    expect(isDemoTime(slug, { event: "timeupdate", seconds: 0, duration: 0 })).toBe(false);
+    expect(isDemoTime("otro-curso", at(77))).toBe(false);
+    expect(isDemoTime("otro-curso", { event: "ended" })).toBe(true);
+  });
 
   it("inicia solo sin perder la firma del enlace", () => {
     expect(withAutoplay(`${bunny}/embed/1/a?token=t&expires=2`)).toBe(

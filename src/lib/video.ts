@@ -54,27 +54,50 @@ export function toEmbedUrl(value: string | null | undefined): string | null {
 
 const BUNNY_ORIGINS = ["https://iframe.mediadelivery.net", "https://player.mediadelivery.net"];
 
-/** Mensaje que pide un aviso al reproductor de Bunny (protocolo player.js). */
-export const listenTo = (event: "ready" | "ended") =>
+/** Orden para el reproductor de Bunny (protocolo player.js). */
+export const playerCommand = (method: "addEventListener" | "pause", event?: string) =>
   JSON.stringify({
     context: "player.js",
     version: "0.0.11",
-    method: "addEventListener",
+    method,
     value: event,
     listener: event,
   });
 
-/** Nombre del aviso que envía el reproductor de Bunny, o null si el mensaje no es suyo. */
-export function playerEvent(origin: string, data: unknown): string | null {
+type PlayerEvent = { event: string; seconds?: number; duration?: number };
+
+/** Aviso que envía el reproductor de Bunny, o null si el mensaje no es suyo. */
+export function playerEvent(origin: string, data: unknown): PlayerEvent | null {
   if (!BUNNY_ORIGINS.includes(origin) || typeof data !== "string") return null;
   try {
     const message = JSON.parse(data);
-    return message?.context === "player.js" && typeof message.event === "string"
-      ? message.event
-      : null;
+    if (message?.context !== "player.js" || typeof message.event !== "string") return null;
+    const { seconds, duration } = message.value ?? {};
+    return typeof seconds === "number" && typeof duration === "number"
+      ? { event: message.event, seconds, duration }
+      : { event: message.event };
   } catch {
     return null;
   }
+}
+
+/**
+ * Segundos antes del final en los que la explicación anuncia la demostración. En Método PIEL la voz
+ * ya terminó y después solo queda el cierre «Próxima lección», que no aplica si sigue la demostración.
+ */
+const DEMO_CUE_SECONDS: Record<string, number> = { "limpieza-facial-metodo-piel": 5.4 };
+
+/** ¿Ya toca invitar a la demostración? Al terminar siempre; antes, solo en los cursos que la anuncian. */
+export function isDemoTime(courseSlug: string, e: PlayerEvent): boolean {
+  if (e.event === "ended") return true;
+  const cue = DEMO_CUE_SECONDS[courseSlug];
+  return (
+    !!cue &&
+    e.event === "timeupdate" &&
+    !!e.duration &&
+    e.duration > cue * 2 &&
+    e.seconds! >= e.duration - cue
+  );
 }
 
 /** El mismo video de Bunny, pero que empiece solo. Otros sitios quedan iguales. */

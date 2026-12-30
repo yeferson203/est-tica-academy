@@ -20,9 +20,13 @@ it("muestra un solo video y pasa a la demostración cuando termina la explicaci�
   const root = createRoot(box);
   const frames = () => [...box.querySelectorAll("iframe")].map((f) => f.getAttribute("src"));
   const settle = () => act(() => new Promise<void>((r) => setTimeout(r, 30)));
-  const ended = (source: Window | null) =>
+  const time = (seconds: number, source = box.querySelector("iframe")!.contentWindow) =>
     act(async () => {
-      const data = JSON.stringify({ context: "player.js", event: "ended" });
+      const data = JSON.stringify({
+        context: "player.js",
+        event: "timeupdate",
+        value: { seconds, duration: 77.4 },
+      });
       window.dispatchEvent(new MessageEvent("message", { origin: BUNNY, data, source }));
     });
 
@@ -30,6 +34,7 @@ it("muestra un solo video y pasa a la demostración cuando termina la explicaci�
     root.render(
       <QueryClientProvider client={new QueryClient()}>
         <LessonVideos
+          courseSlug="limpieza-facial-metodo-piel"
           reviewing={false}
           lesson={{ id: "l", title: "Cabina", video_url: "a", demo_video_url: "b" }}
         />
@@ -39,16 +44,38 @@ it("muestra un solo video y pasa a la demostración cuando termina la explicaci�
   await settle();
   expect(frames()).toEqual([`${BUNNY}/embed/1/main?token=t`]);
 
-  await ended(window);
-  await settle();
-  expect(frames()).toEqual([`${BUNNY}/embed/1/main?token=t`]);
+  const button = (text: string) =>
+    [...box.querySelectorAll("button")].find((b) => b.textContent!.includes(text));
+  await time(30);
+  await time(72.2, window);
+  expect(button("En 5 s")).toBeUndefined();
 
-  await ended(box.querySelector("iframe")!.contentWindow);
+  // Llega el recuadro: la explicación queda pausada y nada suena hasta que acabe la cuenta.
+  vi.useFakeTimers();
+  await time(72.2);
+  expect(button("En 5 s")).toBeDefined();
+  await time(72.5);
+  for (let i = 0; i < 2; i++) await act(async () => vi.advanceTimersByTime(1000));
+  expect(button("En 3 s")).toBeDefined();
+
+  // «Esperar» detiene la cuenta.
+  await act(async () => button("Esperar")!.click());
+  await act(async () => vi.advanceTimersByTime(20000));
+  expect(frames()).toEqual([`${BUNNY}/embed/1/main?token=t`]);
+  vi.useRealTimers();
+  await act(async () => button("Reproducir")!.click());
   await settle();
   expect(frames()).toEqual([`${BUNNY}/embed/1/demo?token=t&autoplay=true`]);
 
-  await act(async () => box.querySelector("button")!.click());
+  // Volver a la explicación, y esta vez dejar que la cuenta termine sola.
+  await act(async () => button("1. Explicación")!.click());
   await settle();
   expect(frames()).toEqual([`${BUNNY}/embed/1/main?token=t&autoplay=true`]);
+  vi.useFakeTimers();
+  await time(73);
+  for (let i = 0; i < 5; i++) await act(async () => vi.advanceTimersByTime(1000));
+  vi.useRealTimers();
+  await settle();
+  expect(frames()).toEqual([`${BUNNY}/embed/1/demo?token=t&autoplay=true`]);
   await act(async () => root.unmount());
 });

@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import { lessonVideo } from "@/lib/academy.functions";
-import { listenTo, playerEvent, withAutoplay } from "@/lib/video";
+import { DemoInvite } from "@/components/demo-invite";
+import { isDemoTime, playerCommand, playerEvent, withAutoplay } from "@/lib/video";
 
 type LessonWithVideos = {
   id: string;
@@ -13,29 +14,37 @@ type LessonWithVideos = {
 
 /** Un solo reproductor: al terminar la explicación sigue la demostración, nunca suenan las dos. */
 export function LessonVideos({
+  courseSlug,
   lesson,
   reviewing,
 }: {
+  courseSlug: string;
   lesson: LessonWithVideos;
   reviewing: boolean;
 }) {
   const both = !!lesson.video_url && !!lesson.demo_video_url;
   const [demo, setDemo] = useState(!lesson.video_url && !!lesson.demo_video_url);
-  const [chosen, setChosen] = useState(false);
+  const [plays, setPlays] = useState(0);
+  const [inviting, setInviting] = useState(false);
   const show = (next: boolean) => {
     setDemo(next);
-    setChosen(true);
+    setInviting(false);
+    setPlays((n) => n + 1);
   };
   return (
     <div>
-      <LessonVideo
-        key={String(demo)}
-        lesson={lesson}
-        reviewing={reviewing}
-        demo={demo}
-        autoplay={chosen}
-        onEnded={both && !demo ? () => show(true) : undefined}
-      />
+      <div className="relative">
+        <LessonVideo
+          key={plays}
+          courseSlug={courseSlug}
+          lesson={lesson}
+          reviewing={reviewing}
+          demo={demo}
+          autoplay={plays > 0}
+          onDemoTime={both && !demo ? () => setInviting(true) : undefined}
+        />
+        {inviting && <DemoInvite title={lesson.title} onPlay={() => show(true)} />}
+      </div>
       {both && (
         <div className="mt-4 flex flex-wrap gap-3">
           {[
@@ -46,7 +55,7 @@ export function LessonVideos({
               key={o.label}
               type="button"
               aria-pressed={demo === o.value}
-              onClick={() => demo !== o.value && show(o.value)}
+              onClick={() => (inviting || demo !== o.value) && show(o.value)}
               className={`rounded-full border px-5 py-2.5 text-sm transition ${demo === o.value ? "border-gold bg-accent" : "border-border hover:border-gold"}`}
             >
               {o.label}
@@ -59,23 +68,25 @@ export function LessonVideos({
 }
 
 function LessonVideo({
+  courseSlug,
   lesson,
   reviewing,
   demo,
   autoplay,
-  onEnded,
+  onDemoTime,
 }: {
+  courseSlug: string;
   lesson: LessonWithVideos;
   reviewing: boolean;
   demo: boolean;
   autoplay: boolean;
-  onEnded?: (() => void) | undefined;
+  onDemoTime?: (() => void) | undefined;
 }) {
   const getVideo = useServerFn(lessonVideo);
   const frame = useRef<HTMLIFrameElement>(null);
-  const ended = useRef(onEnded);
+  const demoTime = useRef(onDemoTime);
   useEffect(() => {
-    ended.current = onEnded;
+    demoTime.current = onDemoTime;
   });
   const video = demo ? lesson.demo_video_url : lesson.video_url;
   const { data, isError } = useQuery({
@@ -88,25 +99,31 @@ function LessonVideo({
     refetchOnReconnect: false,
   });
   useEffect(() => {
-    const ask = (event: "ready" | "ended") =>
-      frame.current?.contentWindow?.postMessage(listenTo(event), "*");
+    const send = (...command: Parameters<typeof playerCommand>) =>
+      frame.current?.contentWindow?.postMessage(playerCommand(...command), "*");
     // El reproductor ignora lo que le llega antes de estar listo: se insiste hasta que responda.
-    const timer = setInterval(() => ask("ready"), 1000);
+    const timer = setInterval(() => send("addEventListener", "ready"), 1000);
     const onMessage = (e: MessageEvent) => {
       if (!frame.current || e.source !== frame.current.contentWindow) return;
-      const event = playerEvent(e.origin, e.data);
-      if (event === "ready") {
+      const message = playerEvent(e.origin, e.data);
+      if (message?.event === "ready") {
         clearInterval(timer);
-        ask("ended");
+        send("addEventListener", "timeupdate");
+        send("addEventListener", "ended");
       }
-      if (event === "ended") ended.current?.();
+      if (message && demoTime.current && isDemoTime(courseSlug, message)) {
+        send("pause");
+        // En pantalla completa solo se ve el reproductor: se sale para que aparezca la invitación.
+        if (document.fullscreenElement) void document.exitFullscreen();
+        demoTime.current();
+      }
     };
     window.addEventListener("message", onMessage);
     return () => {
       clearInterval(timer);
       window.removeEventListener("message", onMessage);
     };
-  }, []);
+  }, [courseSlug]);
   if (!video)
     return reviewing ? (
       <div className="grid aspect-video place-items-center border border-dashed border-border bg-card text-sm text-muted-foreground">
