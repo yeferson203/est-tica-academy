@@ -51,3 +51,36 @@ export function toEmbedUrl(value: string | null | undefined): string | null {
     return `https://drive.google.com/file/d/${encodeURIComponent(parts[2])}/preview`;
   return null;
 }
+
+const BUNNY_ORIGINS = ["https://iframe.mediadelivery.net", "https://player.mediadelivery.net"];
+
+/** Mensaje que pide un aviso al reproductor de Bunny (protocolo player.js). */
+export const listenTo = (event: "ready" | "ended") =>
+  JSON.stringify({
+    context: "player.js",
+    version: "0.0.11",
+    method: "addEventListener",
+    value: event,
+    listener: event,
+  });
+
+/** Nombre del aviso que envía el reproductor de Bunny, o null si el mensaje no es suyo. */
+export function playerEvent(origin: string, data: unknown): string | null {
+  if (!BUNNY_ORIGINS.includes(origin) || typeof data !== "string") return null;
+  try {
+    const message = JSON.parse(data);
+    return message?.context === "player.js" && typeof message.event === "string"
+      ? message.event
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** El mismo video de Bunny, pero que empiece solo. Otros sitios quedan iguales. */
+export function withAutoplay(embedUrl: string): string {
+  const url = new URL(embedUrl);
+  if (!BUNNY_ORIGINS.includes(url.origin)) return embedUrl;
+  url.searchParams.set("autoplay", "true");
+  return url.toString();
+}

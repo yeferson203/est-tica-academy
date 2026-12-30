@@ -5,10 +5,11 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Award, CheckCircle2, Circle, FolderOpen, Video } from "lucide-react";
 import { CourseLibrary, FileList } from "@/components/course-files";
+import { LessonVideos } from "@/components/lesson-videos";
 import { PracticePanel } from "@/components/practice-panel";
 import { supabase } from "@/integrations/supabase/client";
 import { MAX_QUIZ_ATTEMPTS } from "@/lib/courses";
-import { issueCertificate, lessonVideo, submitQuiz } from "@/lib/academy.functions";
+import { issueCertificate, submitQuiz } from "@/lib/academy.functions";
 
 export const Route = createFileRoute("/_authenticated/aprender/$slug")({
   head: () => ({
@@ -226,17 +227,11 @@ function Classroom() {
       <section>
         {lesson ? (
           <article>
-            <LessonVideo key={lesson.id} lesson={lesson} reviewing={reviewing} />
+            <LessonVideos key={lesson.id} lesson={lesson} reviewing={reviewing} />
             <h1 className="mt-8 text-4xl">{lesson.title}</h1>
             <div className="mt-4 whitespace-pre-line leading-relaxed text-muted-foreground">
               {lesson.content}
             </div>
-            {lesson.demo_video_url && (
-              <div className="mt-8">
-                <h2 className="mb-4 text-2xl">Demostración paso a paso</h2>
-                <LessonVideo key={lesson.id} lesson={lesson} reviewing={reviewing} demo />
-              </div>
-            )}
             {lessonFiles.length > 0 && (
               <div className="mt-8">
                 <h2 className="mb-4 text-2xl">Material de esta lección</h2>
@@ -290,57 +285,6 @@ function Classroom() {
           />
         )}
       </section>
-    </div>
-  );
-}
-
-function LessonVideo({
-  lesson,
-  reviewing,
-  demo = false,
-}: {
-  lesson: {
-    id: string;
-    title: string;
-    video_url: string | null;
-    demo_video_url: string | null;
-  };
-  reviewing: boolean;
-  demo?: boolean;
-}) {
-  const getVideo = useServerFn(lessonVideo);
-  const video = demo ? lesson.demo_video_url : lesson.video_url;
-  const { data, isError } = useQuery({
-    queryKey: ["lesson-video", lesson.id, demo, video],
-    enabled: !!video,
-    queryFn: () => getVideo({ data: { lessonId: lesson.id, demo } }),
-    // El enlace vence a las 6 horas. No se renueva al volver a la pestaña para no cortar el video.
-    staleTime: 5 * 60 * 60 * 1000,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-  });
-  if (!video)
-    return reviewing ? (
-      <div className="grid aspect-video place-items-center border border-dashed border-border bg-card text-sm text-muted-foreground">
-        Esta lección aún no tiene video.
-      </div>
-    ) : null;
-  return (
-    <div className="grid aspect-video place-items-center overflow-hidden bg-ink text-sm text-white/70">
-      {data?.url ? (
-        <iframe
-          src={data.url}
-          title={demo ? `Demostración: ${lesson.title}` : lesson.title}
-          loading={demo ? "lazy" : undefined}
-          className="h-full w-full"
-          allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
-          allowFullScreen
-        />
-      ) : isError || data ? (
-        "No pudimos cargar el video. Recarga la página."
-      ) : (
-        "Cargando video…"
-      )}
     </div>
   );
 }
