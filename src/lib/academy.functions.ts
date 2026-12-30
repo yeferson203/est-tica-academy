@@ -58,19 +58,21 @@ export const confirmPayment = createServerFn({ method: "POST" })
     return { status: r.status, courseId: "courseId" in r ? r.courseId : null };
   });
 
-/** Enlace para reproducir el video de una lección; solo lo recibe quien tiene acceso al curso. */
+/** Enlace para reproducir el video de una lección, o su demostración; solo lo recibe quien tiene acceso al curso. */
 export const lessonVideo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((d) => z.object({ lessonId: z.string().uuid() }).parse(d))
+  .validator((d) =>
+    z.object({ lessonId: z.string().uuid(), demo: z.boolean().optional() }).parse(d),
+  )
   .handler(async ({ data, context }) => {
     // Se consulta con la sesión de la alumna: la base de datos decide si puede leer la lección.
     const { data: lesson, error } = await context.supabase
       .from("lessons")
-      .select("video_url")
+      .select("video_url, demo_video_url")
       .eq("id", data.lessonId)
       .maybeSingle();
     if (error) throw new Error("No pudimos cargar el video. Intenta de nuevo.");
-    const url = toEmbedUrl(lesson?.video_url);
+    const url = toEmbedUrl(data.demo ? lesson?.demo_video_url : lesson?.video_url);
     if (!url) return { url: null };
     const { signVideoUrl } = await import("./bunny.server");
     return { url: signVideoUrl(url) };

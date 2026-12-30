@@ -252,7 +252,7 @@ function CourseForm({ course, onSaved }: { course: Course; onSaved: () => void }
 function LessonForm({ lesson, onChange }: { lesson: Lesson; onChange: () => void }) {
   const [f, setF] = useState(lesson);
   async function save() {
-    if (f.video_url?.trim() && !toEmbedUrl(f.video_url)) {
+    if ([f.video_url, f.demo_video_url].some((v) => v?.trim() && !toEmbedUrl(v))) {
       toast.error(
         "Enlace de video no reconocido. Usa YouTube, Vimeo, Bunny Stream o Google Drive.",
       );
@@ -265,6 +265,7 @@ function LessonForm({ lesson, onChange }: { lesson: Lesson; onChange: () => void
         module: f.module?.trim() || null,
         position: Number(f.position),
         video_url: f.video_url?.trim() || null,
+        demo_video_url: f.demo_video_url?.trim() || null,
         content: f.content,
       })
       .eq("id", lesson.id);
@@ -299,6 +300,15 @@ function LessonForm({ lesson, onChange }: { lesson: Lesson; onChange: () => void
           onChange={(e) => setF({ ...f, video_url: e.target.value })}
         />
       </Field>
+      <div className="md:col-span-3">
+        <Field label="Enlace del video de demostración (opcional)">
+          <input
+            className={input}
+            value={f.demo_video_url ?? ""}
+            onChange={(e) => setF({ ...f, demo_video_url: e.target.value })}
+          />
+        </Field>
+      </div>
       <div className="md:col-span-3">
         <Field label="Módulo (opcional)">
           <input

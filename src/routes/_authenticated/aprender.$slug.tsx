@@ -231,6 +231,12 @@ function Classroom() {
             <div className="mt-4 whitespace-pre-line leading-relaxed text-muted-foreground">
               {lesson.content}
             </div>
+            {lesson.demo_video_url && (
+              <div className="mt-8">
+                <h2 className="mb-4 text-2xl">Demostración paso a paso</h2>
+                <LessonVideo key={lesson.id} lesson={lesson} reviewing={reviewing} demo />
+              </div>
+            )}
             {lessonFiles.length > 0 && (
               <div className="mt-8">
                 <h2 className="mb-4 text-2xl">Material de esta lección</h2>
@@ -291,21 +297,29 @@ function Classroom() {
 function LessonVideo({
   lesson,
   reviewing,
+  demo = false,
 }: {
-  lesson: { id: string; title: string; video_url: string | null };
+  lesson: {
+    id: string;
+    title: string;
+    video_url: string | null;
+    demo_video_url: string | null;
+  };
   reviewing: boolean;
+  demo?: boolean;
 }) {
   const getVideo = useServerFn(lessonVideo);
+  const video = demo ? lesson.demo_video_url : lesson.video_url;
   const { data, isError } = useQuery({
-    queryKey: ["lesson-video", lesson.id, lesson.video_url],
-    enabled: !!lesson.video_url,
-    queryFn: () => getVideo({ data: { lessonId: lesson.id } }),
+    queryKey: ["lesson-video", lesson.id, demo, video],
+    enabled: !!video,
+    queryFn: () => getVideo({ data: { lessonId: lesson.id, demo } }),
     // El enlace vence a las 6 horas. No se renueva al volver a la pestaña para no cortar el video.
     staleTime: 5 * 60 * 60 * 1000,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
   });
-  if (!lesson.video_url)
+  if (!video)
     return reviewing ? (
       <div className="grid aspect-video place-items-center border border-dashed border-border bg-card text-sm text-muted-foreground">
         Esta lección aún no tiene video.
@@ -316,7 +330,8 @@ function LessonVideo({
       {data?.url ? (
         <iframe
           src={data.url}
-          title={lesson.title}
+          title={demo ? `Demostración: ${lesson.title}` : lesson.title}
+          loading={demo ? "lazy" : undefined}
           className="h-full w-full"
           allow="accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen

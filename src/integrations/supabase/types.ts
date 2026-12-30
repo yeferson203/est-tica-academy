@@ -282,6 +282,7 @@ export type Database = {
           content: string | null;
           course_id: string;
           created_at: string;
+          demo_video_url: string | null;
           id: string;
           module: string | null;
           position: number;
@@ -292,6 +293,7 @@ export type Database = {
           content?: string | null;
           course_id: string;
           created_at?: string;
+          demo_video_url?: string | null;
           id?: string;
           module?: string | null;
           position?: number;
@@ -302,6 +304,7 @@ export type Database = {
           content?: string | null;
           course_id?: string;
           created_at?: string;
+          demo_video_url?: string | null;
           id?: string;
           module?: string | null;
           position?: number;
