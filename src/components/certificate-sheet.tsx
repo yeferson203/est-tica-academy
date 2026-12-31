@@ -1,3 +1,4 @@
+import signature from "@/assets/firma-lorena.webp";
 import logo from "@/assets/logo-certificado.webp";
 import monogram from "@/assets/monograma-certificado.webp";
 
@@ -79,19 +80,24 @@ export function CertificateSheet({ fullName, courseTitle, date, code }: Certific
         </p>
 
         <div className="mt-auto grid w-full grid-cols-3 items-end text-[1.3cqw] leading-[1.4]">
-          <div>
+          <div className="pb-[1.82cqw]">
             <p className="font-medium">{date}</p>
             <p className="mx-auto mt-[0.5cqw] w-[17cqw] border-t border-[#c9a869] pt-[0.5cqw] text-[#6b5f55]">
               Fecha
             </p>
           </div>
           <div>
-            <p className="font-serif text-[2.3cqw] italic leading-none">Mg. Lorena Bahos</p>
-            <p className="mx-auto mt-[0.5cqw] w-[21cqw] border-t border-[#c9a869] pt-[0.5cqw] text-[#6b5f55]">
-              Directora académica
-            </p>
+            <img
+              src={signature}
+              alt="Firma de Deicy Lorena Bahos"
+              className="mx-auto w-[23cqw] max-w-none"
+            />
+            <div className="mx-auto mt-[0.3cqw] w-[23cqw] border-t border-[#c9a869] pt-[0.5cqw]">
+              <p className="font-medium">Mg. Lorena Bahos</p>
+              <p className="text-[#6b5f55]">Directora académica</p>
+            </div>
           </div>
-          <div>
+          <div className="pb-[1.82cqw]">
             <p className="font-medium">{code}</p>
             <p className="mx-auto mt-[0.5cqw] w-[17cqw] border-t border-[#c9a869] pt-[0.5cqw] text-[#6b5f55]">
               Código
